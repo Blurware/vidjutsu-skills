@@ -466,10 +466,11 @@ its end, plus one still a frame after the pill comes in. It passes when:
   corners.
 
 **Sound.** `check` the revision with one section per beat (no local
-FFmpeg): the `sections` loudness within about 3 LU of each other, no `silence`
-inside a beat, and every effect's `gains` entry well under the voice. The
-render's `loudness: -14` and `max_peak: -1` set the final level. Listen once:
-every effect lands on its move, none covers a word, and the bed never pumps.
+FFmpeg): the `sections` loudness within about 3 LU of each other and no
+`silence` inside a beat. The effects' levels live inside `sfx_stem.wav`, so
+leave the stems' clip gains as placed. The render's `loudness: -14` and
+`max_peak: -1` set the final level. Listen once: every effect lands on its
+move, none covers a word, and the bed never pumps.
 
 **Sync.** Watch the render once with sound: lips match the voice from first
 word to last, and every card lands on the word that names it.

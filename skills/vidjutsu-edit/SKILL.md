@@ -170,9 +170,11 @@ follow vidjutsu-schedule: it shows the calendar and waits for a yes.
   `insert_clip` (with `set_fade`); a new take in the same place and length is
   `swap_media`; word times are `make_transcript` then `timeline_words`;
   versions are `history`, `undo` and `restore`; the file and its link are
-  `render`. Making voice, avatar clips or images happens in their own tools:
-  `ingest` the result straight away and do the rest here. If a step has no
-  call, say so and send `request_feature` before using a local tool.
+  `render`. Making voice, avatar clips or images happens in their own tools,
+  and so do the tools a style's skill ships for its assets (Blueprint Yapper's
+  head cut-outs and sound stems): run them as that skill says, `ingest` the
+  result straight away and do the rest here. For any other step with no call,
+  say so and send `request_feature` before using a local tool.
 - Every edit is undoable; nothing in history is lost. Prefer trying the cut
   to asking about it.
 - Report measured values (lengths, cuts, price), not scores.
