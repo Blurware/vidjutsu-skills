@@ -1,6 +1,6 @@
 ---
 name: vidjutsu-setup
-description: Set VidJutsu up for a person or an agent, start to finish: account and sign-in, the MCP connector or an API key, the skills, cloud sessions, the optional FFmpeg-blocking hook and a first check. Use when someone says "set up vidjutsu", pastes a vidjutsu.ai or docs.vidjutsu.ai llms.txt link, or the VidJutsu tools are missing or not signed in.
+description: Set VidJutsu up for a person or an agent, start to finish, with account and sign-in, the MCP connector or an API key, the skills, cloud sessions, the optional FFmpeg-blocking hook and a first check. Use when someone says "set up vidjutsu", pastes a vidjutsu.ai or docs.vidjutsu.ai llms.txt link, or the VidJutsu tools are missing or not signed in.
 ---
 
 # /vidjutsu-setup
