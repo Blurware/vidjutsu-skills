@@ -31,7 +31,7 @@ Find out, without asking:
 
 | What | How |
 | --- | --- |
-| **Already connected?** | Are VidJutsu tools (`account`, `ingest`, `render`...) in your tool list, perhaps deferred (search your tools for "vidjutsu")? If so, call `account`. An answer means you're signed in: skip to step 4. 401 means it's connected but not signed in. |
+| **Already connected?** | Are VidJutsu tools (`account`, `ingest`, `render`...) in your tool list, perhaps deferred (search your tools for "vidjutsu")? If so, call `account`. An answer means you're signed in: skip to step 4. 401 means it's connected but not signed in. No tools but `VIDJUTSU_API_KEY` is set? Check it with `curl -s -H "Authorization: Bearer $VIDJUTSU_API_KEY" https://api.vidjutsu.ai/account`. |
 | **Which agent you are** | Claude Code (terminal, desktop or web), Claude.ai or Claude Desktop, Codex (CLI or cloud), Grok Bot or Grok Build, Cursor, or another MCP client. |
 | **Local or cloud** | Cloud means a sandbox that starts fresh each session: Claude Code on the web (`CLAUDE_CODE_REMOTE=true`), Codex cloud, CI runners, other hosted agents. A local terminal or desktop app on the person's own computer is local. |
 | **Skills already installed?** | `vidjutsu-edit` in your skills list, or `~/.claude/skills/vidjutsu-edit` / `.agents/skills/vidjutsu-edit`. |
@@ -160,7 +160,9 @@ the person the exact line and where it goes.
 ## 5. Optional: the VidJutsu-first hook (Claude Code)
 
 Agents reach for local FFmpeg out of habit. This hook stops `ffmpeg`,
-`ffprobe`, `sox` and `whisper` in shell commands and answers with the VidJutsu
+`ffprobe`, `sox` and `whisper` in shell commands (also inside `bash -c`,
+`eval`, heredocs, and Python, Node or shell scripts the command runs, including
+media libraries such as moviepy or fluent-ffmpeg) and answers with the VidJutsu
 call to use instead (`frame`, `check`, `level`, `insert_clip`, `swap_media`,
 `make_transcript`, `render`). It ships with this skill:
 
@@ -177,8 +179,9 @@ bash ~/.claude/skills/vidjutsu-setup/files/install-hook.sh
 
 When VidJutsu really has no call for a step, the agent says which step, sends
 `request_feature`, and runs the command as `VIDJUTSU_GAP=<why> ffmpeg ...`;
-each such run is logged to `~/.claude/vidjutsu-gaps.log`. FFmpeg called from
-inside a Python or Node script isn't seen.
+each such run is logged to `~/.claude/vidjutsu-gaps.log`. Mentions pass
+(quoted text, commit messages, `grep`, installs), and so do the asset tools a
+VidJutsu skill or style kit ships.
 
 ## 6. Optional: instant review wake-ups
 
@@ -212,6 +215,10 @@ Make these calls and report what they answered:
 1. `account`: signed in, and its status isn't `no_plan`.
 2. `entitlements`: the plan's limits (render minutes, downloads).
 3. `list_projects`: the tools work end to end. An empty list is fine.
+
+   Without MCP tools, the same checks are `GET /account`, `/entitlements` and
+   `/projects` at `https://api.vidjutsu.ai` with the Bearer key. Then say the
+   MCP tools are missing from this session and how to add them (step 3).
 4. Skills: `vidjutsu-edit` is installed (or readable at its link).
 5. If you set up the hook: run `ffmpeg -i x.mp4 y.mp4` and see it stopped.
    If you set up wake-ups: `node .../vidjutsu-wait.mjs <a project> --minutes 1`
