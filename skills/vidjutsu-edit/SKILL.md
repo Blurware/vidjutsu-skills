@@ -163,8 +163,16 @@ follow vidjutsu-schedule: it shows the calendar and waits for a yes.
 
 ## Rules
 
-- Never render, re-encode or upload the result with local tools (FFmpeg and
-  the like): `render` makes the file and the link.
+- Do every video, audio and still step with VidJutsu's tools, not local
+  FFmpeg, ffprobe, sox or Whisper: a still or a look at the cut is `frame`;
+  loudness is `render` with `loudness` and `max_peak` (`level` sets the
+  project's target, `set_gain` a clip's); measuring is `check`; joining is
+  `insert_clip` (with `set_fade`); a new take in the same place and length is
+  `swap_media`; word times are `make_transcript` then `timeline_words`;
+  versions are `history`, `undo` and `restore`; the file and its link are
+  `render`. Making voice, avatar clips or images happens in their own tools:
+  `ingest` the result straight away and do the rest here. If a step has no
+  call, say so and send `request_feature` before using a local tool.
 - Every edit is undoable; nothing in history is lost. Prefer trying the cut
   to asking about it.
 - Report measured values (lengths, cuts, price), not scores.
