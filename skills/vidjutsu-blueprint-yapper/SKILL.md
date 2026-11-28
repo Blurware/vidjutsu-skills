@@ -3,7 +3,7 @@ name: vidjutsu-blueprint-yapper
 description: Make a Blueprint Yapper short with VidJutsu (say /vidjutsu-edit <take> blueprint-yapper), a 9:16 reel where a presenter talks in a window under animated graphics that show the tool, repo or library being shared, with the real page, real clicks and the tool's own demo footage, sound effects and a music bed. Use when the person asks for a Blueprint Yapper (blueprint-yapper), or for a Yapper without naming another Yapper style, a "this tool does X" short, or a short about a resource, and has a raw talking-head take (or will record one). Recreates one proven reel near verbatim and ships the look, the kit, starter scenes and the tools. Needs the VidJutsu MCP server or CLI.
 license: Apache-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   creator: VidJutsu
 ---
 
@@ -465,9 +465,12 @@ its end, plus one still a frame after the pill comes in. It passes when:
 - The pill on the CTA reads as one clean shape, no ground showing at its
   corners.
 
-**Sound.** Measure the render (`ffmpeg -i out.mp4 -af ebur128=peak=true -f
-null -`): about -14 LUFS, true peak at most -1 dB. Listen once: every effect
-lands on its move, none covers a word, and the bed never pumps.
+**Sound.** `check` the revision with one section per beat (no local
+FFmpeg): the `sections` loudness within about 3 LU of each other and no
+`silence` inside a beat. The effects' levels live inside `sfx_stem.wav`, so
+leave the stems' clip gains as placed. The render's `loudness: -14` and
+`max_peak: -1` set the final level. Listen once: every effect lands on its
+move, none covers a word, and the bed never pumps.
 
 **Sync.** Watch the render once with sound: lips match the voice from first
 word to last, and every card lands on the word that names it.
