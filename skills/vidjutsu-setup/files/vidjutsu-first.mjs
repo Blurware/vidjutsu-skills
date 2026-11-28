@@ -3,10 +3,10 @@
 // inside bash -c, eval, heredocs, $( ) and scripts the command runs (shell, Python, Node), and names the VidJutsu call
 // to use instead. Let a command through on purpose with a stated reason: VIDJUTSU_GAP=<why or issue> ffmpeg ...
 // Each such run is logged to ~/.claude/vidjutsu-gaps.log. Install: install-hook.sh next to this file.
-import { appendFileSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 const TOOLS = new Set(["ffmpeg", "ffprobe", "sox", "whisper"]);
 const WRAPPERS = new Set(["sudo", "time", "nohup", "exec", "env", "nice", "xargs", "command", "then", "do", "else", "if",
   "while", "until", "!", "timeout", "parallel", "stdbuf", "caffeinate", "npx", "bunx"]);
@@ -227,4 +227,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
+// Compare real paths: a symlinked path (macOS /tmp, a linked ~/.claude) must still run the hook.
+const real = p => { try { return realpathSync(p); } catch { return resolve(p); } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) await main();
