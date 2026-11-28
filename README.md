@@ -7,6 +7,7 @@ with VidJutsu's tools.
 
 | Skill | What it does |
 | --- | --- |
+| [`vidjutsu-setup`](skills/vidjutsu-setup/SKILL.md) | Start here: sets VidJutsu up for a person or an agent (account, MCP connector or API key, the skills, cloud sessions, the optional FFmpeg-blocking hook) and checks it works. What "set up vidjutsu" runs. |
 | [`vidjutsu-edit`](skills/vidjutsu-edit/SKILL.md) | Raw footage in, finished videos out: reads the ask, brings the footage in, picks a recipe, checks and renders. Say `/vidjutsu-edit`. |
 | [`vidjutsu-clean-cut`](skills/vidjutsu-clean-cut/SKILL.md) | Raw talking-head takes in, a tight cut out: dead air, false starts and repeated lines removed, then checked and exported. |
 | [`vidjutsu-motion-graphics`](skills/vidjutsu-motion-graphics/SKILL.md) | Title cards, lower thirds and animated segments written as HTML scenes and drawn in the cloud, with starter files. |
@@ -22,7 +23,7 @@ with VidJutsu's tools.
 npx skills add https://vidjutsu.ai
 ```
 
-That installs every skill below, with no GitHub sign-in: vidjutsu.ai
+That installs every skill above, with no GitHub sign-in: vidjutsu.ai
 publishes a pinned copy of this repository at
 `https://vidjutsu.ai/.well-known/skills/index.json`.
 
@@ -30,8 +31,9 @@ No terminal? Tell your agent: `Read https://vidjutsu.ai/skill.md and save it as
 a skill named vidjutsu-edit.`
 
 The skills need VidJutsu connected: the MCP server at
-`https://api.vidjutsu.ai/mcp`, or the `vidjutsu` CLI. See
-[docs.vidjutsu.ai/skill](https://docs.vidjutsu.ai/skill).
+`https://api.vidjutsu.ai/mcp`, or the `vidjutsu` CLI. `vidjutsu-setup` does
+that for you: tell your agent `set up vidjutsu - https://docs.vidjutsu.ai/llms.txt`.
+See [docs.vidjutsu.ai/skill](https://docs.vidjutsu.ai/skill).
 
 ## Contributing
 
