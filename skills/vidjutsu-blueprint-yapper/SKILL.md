@@ -420,6 +420,17 @@ footage for:
 | `files` | `items` `[{ext, name}]`, `gap` |
 | `meter` | `label`, `right` (`{pct}` is replaced), `rows` `[{name, at}]`, `steps` `[{at, value}]` |
 | `compare` | `a {title, rows}`, `b {title, rows}` (rows are rich text) |
+| `phone` | `slides` `[{title, sub}]` or `frames` (image paths), `each` (seconds per slide), `start`, `caption`, `likeAt`, `likes`. Vertical swipe between slides, progress bar, heart pop |
+| `pile` | `items` `[{title, sub?, tag?}]`, `gap`. Cards drop in one by one, each tilted 2 to 6 degrees, later ones on top |
+| `curve` | `shape` (`ease`, `exp`, `hockey`) or `points` (numbers), `xLabel`, `yLabel`, `label` (end chip), `start`, `drawFor`. The curve draws itself, a dot rides the tip |
+| `counter` | `from`, `to`, `prefix`, `suffix`, `label`, `countFor`, `ticker: false` to drop the rolling digits |
+| `flip` | `before {title, body}`, `after {title, body}`, `flipAt` (seconds), `beforeTag`, `afterTag`. Turns over at `flipAt` |
+| `diagram` | `nodes` `[{id, label, x, y, hl?}]` (x, y are box centres in card px), `edges` `[[from, to, label?]]`, `nodeW`, `nodeH`, `gap`. Boxes pop, arrows draw once both ends exist |
+| `prompt` | `prompt` (typed text), `result` (a string, one line per `\n`, or a list shown with ticks), `model` (chip), `title`, `typeAt`, `cps` |
+
+`at`, `until`, `x`, `y`, `scale` and `popFrom` on any card belong to the scene
+(when it is on screen and where), which is why the new cards use `flipAt`,
+`typeAt`, `xLabel` and `yLabel` for their own timing and labels.
 
 The kit follows the renderer's rules for you: every property is set from `t`
 alone, fonts and images load before the first frame, and render calls run one
