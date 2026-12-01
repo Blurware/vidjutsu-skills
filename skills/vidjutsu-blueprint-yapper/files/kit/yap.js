@@ -105,8 +105,7 @@
     const by = p.by ? el("div", "by", root, rich(p.by)) : null;
     const tags = el("div", "tags", root);
     const pills = (p.pills || []).map((x, i) => el("span", "pillx" + (i === 0 ? " solid" : ""), tags, rich(x)));
-    [mark, name, by, ...pills].forEach((e) => e && (e.style.willChange = "transform, opacity"));
-    return { el: root, draw(lt) {
+        return { el: root, draw(lt) {
       const m = pop(lt, null, { from: 0.4, inD: 0.42 });
       mark.style.opacity = m.o; mark.style.transform = `scale(${m.s}) rotate(${(1 - E.outQuint(span(lt, 0, 0.5))) * -12}deg)`;
       const n = pop(lt - 0.18); name.style.opacity = n.o; name.style.transform = `translateY(${n.y}px)`;
@@ -373,7 +372,6 @@
       Object.assign(pill.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", height: p.h + "px" });
       el("div", "k1", pill, rich(cfg.cta.lead || "comment"));
       pk2 = el("div", "k2", pill, rich(cfg.cta.keyword));
-      pk2.style.willChange = "transform";
     }
 
     // Cursor.

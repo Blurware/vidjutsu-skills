@@ -65,9 +65,16 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 #glow { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(900px 700px at 50% 32%, var(--accent-soft), transparent 70%); opacity: 0.55; }
 
-/* Everything render(t) moves keeps its own layer from the first frame, so text
-   is drawn the same whatever frame came before (repeatability). */
-.mv { will-change: transform, opacity; position: absolute; }
+/* No compositor layers anywhere in the kit (no will-change). Chrome rasters a
+   will-change layer once, at the scale it first meets, and then only stretches
+   that bitmap, so anything that scales inside a layer came out sharper or
+   softer depending on the frames drawn before it, and the renderer refused the
+   scene as not repeatable (Dec 1 2026: a review-card pile in a card scene
+   failed every time on the capture boxes and passed with layers off). Without
+   layers every frame rasters at its real scale, from t alone. */
+.mv { will-change: auto; position: absolute; }
+/* Also for every element a scene adds itself, inline styles included. */
+* { will-change: auto !important; }
 
 /* ---- Text marks from rich(): [box], *flair*, ^accent^. These hold anywhere
    (cards, notes); the title, caption and header tune them below. */
@@ -81,7 +88,7 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 #title .box { display: inline-block; background: var(--accent); color: var(--accent-ink); padding: 0 0.16em 0.04em;
               border-radius: 10px; }
 #title .fl { font-family: var(--f-flair); font-style: italic; font-weight: 400; color: var(--accent); letter-spacing: 0; }
-#title .w { display: inline-block; will-change: transform, opacity; }
+#title .w { display: inline-block; will-change: auto; }
 
 /* ---- Stage: where cards live */
 #stage { left: 0; right: 0; }
@@ -103,7 +110,7 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 
 /* ---- Presenter window frame (split layout). The presenter video is placed
    over this box on the timeline; the frame and its handles show around it. */
-#window { will-change: transform, opacity; }
+#window { will-change: auto; }
 #window .edge { position: absolute; inset: -10px; border: 4px solid var(--accent); border-radius: calc(var(--radius) + 10px); }
 #window .fill { position: absolute; inset: 0; border-radius: var(--radius); background: var(--code-bg); }
 /* Head pop-out: the presenter's head over the window's top edge (cutout stills). */
@@ -175,7 +182,7 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 /* chips: a grid of names popping in */
 .c-chips { width: 940px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 .c-chips .chip { font-family: var(--f-mono); font-size: 30px; font-weight: 500; padding: 14px 22px; border-radius: 16px;
-                 background: var(--card); border: 2px solid var(--card-edge); box-shadow: 0 6px 16px rgba(0,0,0,0.06); color: var(--ink); will-change: transform, opacity; }
+                 background: var(--card); border: 2px solid var(--card-edge); box-shadow: 0 6px 16px rgba(0,0,0,0.06); color: var(--ink); will-change: auto; }
 .c-chips .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .c-chips .count { width: 100%; text-align: center; font-family: var(--f-display); font-weight: 800; font-size: 64px; letter-spacing: -0.02em; margin-bottom: 10px; }
 .c-chips .count .n { color: var(--accent); }
@@ -183,7 +190,7 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 /* list: numbered cards that light up one by one */
 .c-list { display: flex; gap: 22px; justify-content: center; }
 .c-list .it { width: 280px; height: 330px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between;
-              will-change: transform, opacity; }
+              will-change: auto; }
 .c-list .ix { font-family: var(--f-flair); font-style: italic; font-size: 52px; color: var(--ink-2); }
 .c-list .ic { font-size: 92px; line-height: 1; text-align: center; }
 .c-list .lb { font-family: var(--f-display); font-weight: 700; font-size: 38px; text-align: center; letter-spacing: -0.01em; line-height: 1.05; }
@@ -201,7 +208,7 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 .c-files { display: flex; gap: 26px; justify-content: center; }
 .c-files .f { width: 186px; height: 240px; border-radius: 22px; background: var(--card); border: 2px solid var(--card-edge);
               box-shadow: var(--shadow); position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-              padding: 20px; will-change: transform, opacity; }
+              padding: 20px; will-change: auto; }
 .c-files .f::before { content: ""; position: absolute; top: 28px; left: 22px; right: 22px; height: 12px; border-radius: 6px;
                       background: var(--card-edge); box-shadow: 0 26px 0 var(--card-edge), 0 52px 0 var(--card-edge), 0 78px 0 var(--card-edge); }
 .c-files .ext { font-family: var(--f-mono); font-weight: 700; font-size: 34px; color: #fff; border-radius: 10px; padding: 6px 12px; align-self: flex-start; }
@@ -211,10 +218,10 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 .c-meter { width: 720px; padding: 40px 44px; }
 .c-meter .lb { display: flex; justify-content: space-between; font-size: 36px; font-weight: 600; color: var(--ink-2); }
 .c-meter .track { height: 46px; border-radius: 23px; background: var(--accent-soft); margin: 22px 0 28px; overflow: hidden; position: relative; }
-.c-meter .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 23px; background: var(--accent); will-change: transform; transform-origin: left center; width: 100%; }
+.c-meter .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 23px; background: var(--accent); will-change: auto; transform-origin: left center; width: 100%; }
 .c-meter .rows { display: flex; flex-direction: column; gap: 14px; }
 .c-meter .row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 32px; color: var(--ink); padding: 12px 18px;
-                border-radius: 12px; background: var(--paper); will-change: transform, opacity; }
+                border-radius: 12px; background: var(--paper); will-change: auto; }
 .c-meter .row .s { color: var(--ink-2); }
 .c-meter .row.on { background: var(--accent); color: var(--accent-ink); }
 .c-meter .row.on .s { color: var(--accent-ink); }
@@ -224,7 +231,7 @@ body[data-look="ink"] #ground { background-image: radial-gradient(var(--grid) 2p
 .c-compare .col { width: 440px; padding: 32px; }
 .c-compare .h { font-family: var(--f-display); font-weight: 800; font-size: 44px; margin-bottom: 18px; }
 .c-compare .col.b .h { color: var(--accent); }
-.c-compare .row { font-size: 30px; line-height: 1.35; padding: 10px 0; border-top: 2px solid var(--card-edge); will-change: opacity; }
+.c-compare .row { font-size: 30px; line-height: 1.35; padding: 10px 0; border-top: 2px solid var(--card-edge); will-change: auto; }
 
 /* note: an annotation chip with an arrow line (Payton's labels) */
 .c-note { font-family: var(--f-ui); font-weight: 700; font-size: 30px; padding: 12px 22px; border-radius: 14px;

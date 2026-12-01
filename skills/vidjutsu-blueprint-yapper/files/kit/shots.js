@@ -171,12 +171,11 @@
 
   // Wait for every image before the first frame is drawn.
   Y.shots = function () {
-    // A scene with shots draws with no compositor layers at all. Its images and
-    // counters scale every frame, and Chrome rasters a will-change layer once at
-    // the scale it first meets, then stretches that bitmap: the same t came out
-    // sharper or softer depending on the frame before it. Without layers every
-    // frame rasters at its real scale. A scene with only drawn cards (or the
-    // CTA) keeps the kit's layers, which keep its popping text steady.
+    // No compositor layers (yap.css turns will-change off everywhere): Chrome
+    // rasters a will-change layer once at the scale it first meets, then
+    // stretches that bitmap, so the same t came out sharper or softer depending
+    // on the frame before it. Without layers every frame rasters at its real
+    // scale. This pass also clears any layer a scene sets on itself.
     if (used) document.querySelectorAll("*").forEach((e) => { if (getComputedStyle(e).willChange !== "auto") e.style.willChange = "auto"; });
     const base = window.render;
     const ready = Promise.all(IMGS.map((i) => (i.complete && i.naturalWidth ? Promise.resolve() : new Promise((ok, no) => { i.onload = ok; i.onerror = () => no(new Error("missing image " + i.getAttribute("src"))); })).then(() => i.decode())));

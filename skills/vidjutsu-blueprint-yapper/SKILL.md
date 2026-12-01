@@ -175,8 +175,14 @@ sent it. What the take needs:
    `tools/preview.mjs` and look at them.
 9. **Make the head pop-outs** with `tools/make_pop.py` (see
    [Head room](#head-room)).
-10. **Check the scenes on your machine** with `tools/check_repeat.mjs`. Every
-    scene must say `ok` before you pay for a render.
+10. **Check the scenes** with `check_graphics` (the workspace and the film
+    from `beats.py`, once the files are sent in step 12; poll
+    `graphics_status`). It draws every scene on a capture box at a few
+    times, twice in two orders, in seconds, and reads the files for
+    hazards. `passed` must be true before you pay for a render; each finding
+    says what to fix and, for `not_repeatable`, the time, area and HTML
+    elements. `tools/check_repeat.mjs` does the repeat part on your machine
+    while you write scenes, before anything is sent.
 11. **Sound.** Lay sound effects on the moves and a music bed under the voice
     (see [Sound](#sound)). The result is `sfx_stem.wav` and `music_bed.wav`,
     both exactly the film's length.
@@ -191,8 +197,11 @@ sent it. What the take needs:
 13. **Render the graphics.** `make_graphics` with the workspace, the film from
     `beats.py`, `name` `<project>-graphics`, an `idempotency_key` and the
     project. Poll `graphics_status`. On "not repeatable" or a page error, fix
-    the scene it names (the error gives `t`) and render again: unchanged
-    scenes come from the cache. A slice that failed and then succeeded on the
+    the scene it names (the error gives `t` and the elements),
+    `check_graphics` it, and render again: unchanged scenes come from the
+    cache. Two strikes: after 2 `not_repeatable` failures on one scene,
+    change the named element or swap in a kit move that passes; never send
+    it again unchanged. A slice that failed and then succeeded on the
     job's own retry needs nothing. `output_seconds` must equal the cut's
     length.
 14. **Place it.** One `edit`:
@@ -414,13 +423,12 @@ footage for:
 
 The kit follows the renderer's rules for you: every property is set from `t`
 alone, fonts and images load before the first frame, and render calls run one
-after another. Layers are chosen for repeatability: drawn cards keep a
-`will-change` layer, which holds popping text steady, while the caption and
-every scene with shots draw without one, because Chrome rasters a layer once at
-the scale it first meets and then stretches the bitmap, so a scaling element
-came out sharper or softer depending on the frame before it. If you add your
-own elements, follow the same rules and the ones in the
-vidjutsu-motion-graphics skill, and run `check_repeat.mjs`.
+after another. It sets no compositor layers (`will-change`) anywhere, and the
+capture boxes switch them off too: Chrome rasters a layer once at the scale it
+first meets and then stretches the bitmap, so a scaling element came out
+sharper or softer depending on the frame before it. If you add your own
+elements, follow the same rules and the ones in the vidjutsu-motion-graphics
+skill, and run `check_graphics`.
 
 ## The tools
 
@@ -445,7 +453,8 @@ set `CHROME` to the binary elsewhere.
 Changed are filled in. Every number on screen was checked at its source
 today.
 
-**Scenes.** `check_repeat.mjs` says `ok` for every scene, with no page errors.
+**Scenes.** `check_graphics` answers `passed: true` for the film, with no
+page errors.
 
 **Graphics.** `graphics_status` succeeded and `output_seconds` equals the
 cut's length (within one frame).

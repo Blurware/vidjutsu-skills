@@ -41,10 +41,11 @@ the apps cover: the top 328 pixels, the bottom 672 and 120 at each side.
 1. **Draw `t` from `t` alone.** Frames are drawn in pieces, on many machines,
    in any order. Every animated property is set from `t` on every call; keep
    no state between frames. Clocks (Date, performance.now,
-   requestAnimationFrame) are frozen to `t` and Math.random is seeded, so they
-   are safe. CSS animations and transitions don't follow `t`: never use them.
-   If a frame drawn twice comes out different, the job stops with "the scene
-   is not repeatable".
+   requestAnimationFrame) are frozen to `t` and Math.random restarts from `t`
+   every frame, so they are safe. CSS animations play on scene time (from 0;
+   start one later with `animation-delay`). Transitions, setTimeout and
+   setInterval run on the real clock: never use them. If a frame drawn twice
+   comes out different, the job stops with "the scene is not repeatable".
 2. **No network.** Ship every library, image and font in the scene's folder
    and load it by relative path. A CDN link fails.
 3. **Named effects only.** Finishing effects are `grain`, `vignette` and
@@ -61,11 +62,21 @@ the apps cover: the top 328 pixels, the bottom 672 and 120 at each side.
 7. **No inset shadows.** `box-shadow: inset ...` on a box that is clipped or
    moving draws a shade differently from one run to the next, and the job
    fails. For a hairline edge use a `border` instead.
-8. **Give moving things a layer from the start.** Every element `render(t)`
-   moves or fades gets `will-change: transform, opacity` in its CSS (the
-   starter files do this). Without it Chrome layers an element only while it
-   moves, its text comes out a shade different with and without the layer,
-   and the job stops as not repeatable.
+8. **No compositor layers.** Don't set `will-change`. The capture boxes
+   switch it off: Chrome rasters a layer once at the scale it first meets
+   and then stretches it, so the same `t` came out sharper or softer
+   depending on the frame before.
+9. **Check before you render.** `check_graphics` (same workspace and film as
+   `make_graphics`) reads the scenes for the hazards above and draws each
+   scene on a capture box at a few times, twice in two orders, in seconds.
+   Every finding has a `fix`. A `not_repeatable` finding names the time, the
+   area, the HTML elements there and both pictures. Fix every error before
+   `make_graphics`; a scene that loads a script from the internet is refused
+   at submit anyway.
+10. **Two strikes.** After 2 `not_repeatable` failures on one scene (from
+   `check_graphics` or `make_graphics`), don't run it again as it is: change
+   the element the finding names (set it from `t`, drop the state), or swap
+   in a kit move that is known to pass, then check again.
 
 Libraries: put the file in the folder, then hand the animation to the frozen
 helper, which sets `render(t)` for you: `vidjutsu.gsap(timeline)` (GSAP and
@@ -104,12 +115,16 @@ Noto Color Emoji are installed. Any other font goes in the folder with
    film. Send the bundle you read as `expected_bundle`; on a 409, read again
    with `graphics_list` and redo the change on top. Brand fonts, logos or
    footage go in as `files` by hash: PUT each missing one to its link.
-4. **Render.** No price up front and no go-ahead: the job is billed after for
-   the box time it used. `make_graphics` with the workspace, the film (from film.json,
+4. **Check, then render.** Run `check_graphics` with the workspace and the
+   film, poll `graphics_status`, and fix every finding with `severity:
+   "error"` (each has a `fix`) until `passed` is true. No price up front and
+   no go-ahead: both jobs are billed after for the box time they used.
+   `make_graphics` with the workspace, the film (from film.json,
    with the size from step 1 and the defaults above), a `name` such as
    "<project>-graphics", an `idempotency_key` and the project. Poll `graphics_status`
    until it ends. On "not repeatable" or a page error, fix the scene it names
-   and render again: the error gives the time `t`.
+   (the error gives the time `t` and the elements), `check_graphics` that
+   scene, and render again. Follow the two-strike rule above.
 5. **Place it.** `output.media` is a video. Add it with an `add_media` edit
    (give it an id) and place each card with `insert_clip`: the source range is
    the scene's start and end inside the film (scenes play in film.json order).
