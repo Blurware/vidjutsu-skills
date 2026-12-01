@@ -65,7 +65,9 @@ the apps cover: the top 328 pixels, the bottom 672 and 120 at each side.
 8. **No compositor layers.** Don't set `will-change`. The capture boxes
    switch it off: Chrome rasters a layer once at the scale it first meets
    and then stretches it, so the same `t` came out sharper or softer
-   depending on the frame before.
+   depending on the frame before. Scale with `transform: scale(...)`, never CSS
+   `zoom`: a zoom that isn't a whole number draws differently depending on
+   the frame before, and the job stops as not repeatable.
 9. **Check before you render.** `check_graphics` (same workspace and film as
    `make_graphics`) reads the scenes for the hazards above and draws each
    scene on a capture box at a few times, twice in two orders, in seconds.
