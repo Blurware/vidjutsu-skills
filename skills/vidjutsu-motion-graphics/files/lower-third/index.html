@@ -29,9 +29,6 @@
   #box { position: absolute; left: 160px; bottom: 128px; border-radius: var(--radius); overflow: hidden;
          padding: 20px 32px 24px; background: var(--panel);
          border: 1px solid var(--panel-edge); }
-  /* Every element render(t) moves or fades keeps its own layer from the first
-     frame, so its text is drawn the same whatever frame came before. */
-  #box, #role { will-change: transform, opacity; }
   #who { font-size: 56px; font-weight: 700; letter-spacing: -0.022em; color: var(--text); line-height: 1.1; white-space: nowrap; }
   #role { font-size: 28px; font-weight: 500; color: var(--muted); margin-top: 6px; white-space: nowrap; }
 </style>

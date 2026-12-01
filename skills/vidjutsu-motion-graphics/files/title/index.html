@@ -31,11 +31,6 @@
      The padding keeps ascenders and descenders inside the mask. */
   .line { display: block; overflow: hidden; padding: 0.06em 0 0.1em; margin: -0.06em 0 -0.1em; }
   .word { display: inline-block; margin-right: 0.22em; }
-  /* Every element render(t) moves or fades keeps its own layer from the first
-     frame. Otherwise Chrome gives an element a layer only while it moves,
-     its text is drawn a shade differently with and without one, and the job
-     stops as not repeatable. */
-  #card, #kicker, #subtitle, .word { will-change: transform, opacity; }
   #subtitle { font-size: 38px; font-weight: 400; color: var(--muted); margin-top: 36px; max-width: 1100px;
               line-height: 1.35; letter-spacing: -0.005em; }
 </style>
