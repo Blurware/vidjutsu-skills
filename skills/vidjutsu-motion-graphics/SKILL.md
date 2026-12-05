@@ -3,7 +3,7 @@ name: vidjutsu-motion-graphics
 description: Make title cards, lower thirds and animated segments with VidJutsu, written as HTML scenes and drawn in the cloud, then place them on a project's timeline. Use when the person asks for motion graphics, a title card, a lower third or an animated segment. Ships starter files (a title card and a lower third). Needs the VidJutsu MCP server or CLI.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
   creator: VidJutsu
 ---
 
@@ -25,7 +25,7 @@ nothing runs it except a render job.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `fps` | 30 | Output frame rate. |
+| `fps` | 30 (final), 15 (review drafts) | Output frame rate. A review draft is the same film with `fps: 15` and `draft: 540` (or 720): half the frames at a quarter of the pixels, and scenes are pure functions of `t` so nothing else changes. The final is `fps: 30`, no `draft`. |
 | `subframes` | 2 | Frames drawn and blended per output frame: motion blur on fast moves. Use 1 for a scene that only fades. |
 | `grain` | 0.1 | A grain effect on the film, `{type: "grain", amount: 0.1}`. Keeps flat dark backgrounds from banding. |
 | `title_seconds` | 5 | Length of a title card scene. |
@@ -80,12 +80,53 @@ the apps cover: the top 328 pixels, the bottom 672 and 120 at each side.
    the element the finding names (set it from `t`, drop the state), or swap
    in a kit move that is known to pass, then check again.
 
+11. **Time on words, not seconds.** A card that goes with speech (a lower
+   third when the speaker is named, a segment about a phrase) is timed with
+   `cue("phrase")`, never a number typed from a transcript. Give
+   `make_graphics` `cues: {project}` and it writes `cues.js` into every scene
+   folder; load it with `<script src="cues.js"></script>` before your script
+   and write `const at = cue("pixel art") - 0.1`. `cue(phrase, n)` is the page
+   time the nth saying starts, `cueEnd` when it ends. A new take or a trimmed
+   pause then re-times the scene with no edit. A phrase the take doesn't say
+   throws `cue: "..." is not said`, and a missing `cues.js` stops the page, so
+   `check_graphics` and `graphics_frame` report it instead of timing at 0.
+   Those two read the workspace as it is: they see `cues.js` once a
+   `make_graphics` with `cues` has written it.
+12. **Captions and progress rails are their own film.** Never draw caption
+   text or a step rail inside the scene pages: fixing one word would redraw
+   every scene. Make them as one separate film with `alpha: true` (a
+   transparent page: set no background on `html` or `body`), timed from the
+   same `cues.js`, and place it on its own track above the graphics (step 5).
+   Keep an alpha film's moves to `opacity` and whole-pixel `translate`: no
+   `scale`, `rotate`, `blur`, `filter` or `drop-shadow` in it for now. The
+   vidjutsu-blueprint-yapper skill ships a ready overlay scene
+   (`files/scenes/overlay`) that does this.
+
 Libraries: put the file in the folder, then hand the animation to the frozen
 helper, which sets `render(t)` for you: `vidjutsu.gsap(timeline)` (GSAP and
 HyperFrames compositions), `vidjutsu.three({renderer, scene, camera, update})`
 (Three.js; set positions from `t`, never add to them each frame),
 `vidjutsu.lottie(animation)` (Lottie, loaded with autoplay off). Without a
 library, define `window.render = (t) => { ... }` as the starter files do.
+
+JSON scenes: a card made of the usual parts (windows, chips, terminals,
+phones, text, images, paths, boxes) can be a `scene.json` instead of a page,
+with the film entry `"entry": "scene.json"`; the engine draws it with its
+own renderer, so the rules above hold without you writing any script. Give
+every object an `id` (letters, digits, `-`, `_`), place it with `x`, `y`
+(a child's from its parent's top-left), bring it in with `enter`, take it out
+with `exit` and move it with `keys`, each timed in seconds or
+`cue("phrase") + 0.2`; a `theme` file (`kit/theme.json`) sets the colours,
+fonts and motion. `graphics_write` checks a `scene.json` when it is written
+and answers each mistake with its place (`s3/scene.json:
+objects[4].enter.at: unknown cue "drone"`), before any box time;
+`graphics_frame` on it adds `hits`, the box of every element in each still,
+and a review comment pinned on the picture names the element under it. Fix
+a comment with `patch_scene` on that element's id (`{"op": "replace", "id":
+"title", "path": "/text", "value": "..."}`, with `expected_bundle`), then
+`make_graphics` with `frame_diff` draws only the frames that element shows
+in. The vidjutsu-blueprint-yapper skill ships a starter
+(`files/scenes/json-install`).
 
 Fonts: Inter, Inter Display, JetBrains Mono, Satoshi, DejaVu, Liberation and
 Noto Color Emoji are installed. Any other font goes in the folder with
@@ -122,8 +163,9 @@ Noto Color Emoji are installed. Any other font goes in the folder with
    "error"` (each has a `fix`) until `passed` is true. No price up front and
    no go-ahead: both jobs are billed after for the box time they used.
    `make_graphics` with the workspace, the film (from film.json,
-   with the size from step 1 and the defaults above), a `name` such as
-   "<project>-graphics", an `idempotency_key` and the project. Poll `graphics_status`
+   with the size from step 1 and the defaults above; a review round is a
+   draft, see `fps`), a `name` such as "<project>-graphics", an
+   `idempotency_key`, the project and `cues: {project}`. Poll `graphics_status`
    until it ends. On "not repeatable" or a page error, fix the scene it names
    (the error gives the time `t` and the elements), `check_graphics` that
    scene, and render again. Follow the two-strike rule above.
@@ -137,7 +179,9 @@ Noto Color Emoji are installed. Any other font goes in the folder with
    lower-third page explains FOOTAGE_FPS and extract) and placed on a track
    above the take for the same stretch (a new project has only `v1` and
    `a1`: add one in the same edit with `add_track {id: "v2", kind: "video"}`). Video `insert_clip` needs a `layout`;
-   full frame is `{x: 0, y: 0, width: 1000, height: 1000}`.
+   full frame is `{x: 0, y: 0, width: 1000, height: 1000}`. A caption or rail
+   film (rule 12) goes on a track of its own above everything else, full frame,
+   from 0 for the whole cut.
 6. **Check.** Run the checks below and fix what fails.
 7. **Hand it over.** Give the person `output.watch_url` from
    `graphics_status` (the graphics on their own) and say what the job cost
@@ -164,6 +208,7 @@ you saw, never a score.
 Changes come back as plain words ("make the title bigger", "the name is
 wrong") or as comments on the project (`comments`). Each fix is a small
 `graphics_write` patch to one scene, a new `make_graphics` (the other scenes
-come from the cache) and a `swap_media` edit on the placed clips. To go back
+come from the cache) and a `swap_media` edit on the placed clips. A caption
+word fix patches only the caption film, so only that film is drawn again. To go back
 to an earlier look, `graphics_write` with `restore` and the bundle from the
 workspace's history.

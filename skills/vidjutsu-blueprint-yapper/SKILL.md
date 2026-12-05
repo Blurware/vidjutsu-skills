@@ -3,7 +3,7 @@ name: vidjutsu-blueprint-yapper
 description: Make a Blueprint Yapper short with VidJutsu (say /vidjutsu-edit <take> blueprint-yapper), a 9:16 reel where a presenter talks in a window under animated graphics that show the tool, repo or library being shared, with the real page, real clicks and the tool's own demo footage, sound effects and a music bed. Use when the person asks for a Blueprint Yapper (blueprint-yapper), or for a Yapper without naming another Yapper style, a "this tool does X" short, or a short about a resource, and has a raw talking-head take (or will record one). Recreates one proven reel near verbatim and ships the look, the kit, starter scenes and the tools. Needs the VidJutsu MCP server or CLI.
 license: Apache-2.0
 metadata:
-  version: "2.1.1"
+  version: "2.3.0"
   creator: VidJutsu
 ---
 
@@ -35,11 +35,14 @@ only where a step below says to.
 | --- | --- |
 | [look.md](look.md) | The look: palette, type, motion, the frame's zones. |
 | [references.md](references.md) | The proven reels behind the look, as rules you can reuse. |
-| `files/kit/yap.css`, `files/kit/yap.js` | The kit: layout, captions, ten drawn card types, motion. Every scene loads it. |
+| `files/kit/yap.css`, `files/kit/yap.js` | The kit: layout, ten drawn card types, motion. Every scene loads it. It draws no captions. |
 | `files/kit/shots.css`, `files/kit/shots.js` | Shots: the cards that show real things (`page`, `crop`, `demo`, `odo`). |
 | `files/kit/fonts/` | Bricolage Grotesque, Inter, Instrument Serif italic, JetBrains Mono (all SIL OFL 1.1). |
-| `files/scenes/01-hook` ... `11-cta` | Eleven starter scenes, one per beat: the sample's own scenes, each with its real captures in `img/`. |
-| `files/film.json` | The sample's film: 1080x1920, the eleven scenes and their seconds (32.63 s). |
+| `files/kit/overlay.css`, `files/kit/overlay.js` | The caption overlay: the captions (and a step rail, for a style that has one) as one transparent film. |
+| `files/scenes/01-hook` ... `11-cta` | Eleven starter scenes, one per beat: the sample's own scenes, each with its real captures in `img/`. They time their moves with `cue("phrase")` and carry a sample `cues.js` so they draw on their own. |
+| `files/scenes/json-install`, `files/kit/theme.json` | A starter JSON scene (`scene.json`, a sample `cues.json`) and the theme that draws it in this look; see [A JSON scene](#the-scene-config). |
+| `files/scenes/overlay` | The caption overlay scene (`index.html`, its `beats.js`, a sample `cues.js`). |
+| `files/film.json`, `files/film-overlay.json` | The sample's films: 1080x1920, the eleven scenes and their seconds (32.63 s), and the overlay as long as the cut. Both are review drafts (15 fps, 540). |
 | `files/tools/` | Tools that run on your machine (Node 22+, Python 3, ffmpeg, Chrome); see [The tools](#the-tools). |
 | `preset.json` | The gallery entry (name, use, category, tags, sample). |
 | [sample/sample.mp4](sample/sample.mp4), `sample/poster.jpg` | The approved sample short (33 s, 1080x1920) and its poster. |
@@ -70,7 +73,9 @@ out the presenter window.
 | `pause_cut` | 0.3 s | Pauses this long or longer are cut, keeping 0.08 s at each side. |
 | `look` | paper | Light grid ground. `ink` is the dark variant. |
 | `accent` | `#2F6BFF` | One accent color per page. |
-| `fps` | 30 | Film frame rate. `subframes` 1 (the moves are short pops). |
+| `fps` | 15 for review drafts, 30 for the final | Film frame rate. A draft is `fps: 15` with `draft: 540` (or 720) in the film; the final is `fps: 30`, no `draft`. Scenes are pure functions of `t`, so nothing else changes. `subframes` 1 (the moves are short pops). |
+| `cues` | always | Pass `cues {project}` to `make_graphics`: scenes and the overlay time themselves on the take's words, not on seconds. |
+| `captions` | overlay | Captions are their own transparent film on their own track, never drawn in a scene. |
 | `loudness` | -14 LUFS | Final mix, true peak at most -1 dB. |
 
 ## The presenter
@@ -147,10 +152,14 @@ sent it. What the take needs:
 
    Write `plan.json`, one entry per beat with its opening words:
    `[{"dir": "01-hook", "layout": "split", "first": "This free"}, ...]`, and
-   run `python3 tools/beats.py words.json plan.json`. It writes `beats.json`
-   and `film.json`: each scene starts 2 frames before its first word, so the
-   card is already moving when the word lands, and the film ends 0.2 s after
-   the last word. A beat of one short sentence (1.5 s) is fine.
+   run `python3 tools/beats.py words.json plan.json`. It writes `beats.json`,
+   `beats.js` (the layout of each beat, for the caption overlay), `film.json`
+   and `film-overlay.json`: each scene starts 1 to 2 draft frames before its
+   first word, so the card is already moving when the word lands, and the film
+   ends 0.2 s after the last word. Both films are review drafts (fps 15,
+   `draft: 540`); `--final` writes the 30 fps full-size pair. Scene starts sit
+   on a 15 fps grid, so the draft and the final cut at the same frames. A beat
+   of one short sentence (1.5 s) is fine.
 7. **Capture the real things.** For every beat that shows a page, capture it
    with `tools/capture_page.mjs` (see [Real pages and clicks](#real-pages-and-clicks)):
    the repo page, the project's site, the README sections you'll show. Turn
@@ -161,28 +170,42 @@ sent it. What the take needs:
    (or start from `use_style`, which puts all eleven in the workspace). The
    starters are the sample's own scenes, each with its captures in `img/`:
    swap in your captures and re-aim `cam`, `marks`, `lenses` and `cursor` at
-   their pixels, keep the moves, and rewrite `captions` and `seconds` from
-   your words. Delete the scenes your script has no beat for. Drawn cards are
+   their pixels, keep the moves, and re-aim each `cue("phrase")` at
+   your words and set `seconds` from the film. Delete the scenes your script has no beat for. Drawn cards are
    only for a beat with nothing real to show. Load `kit/shots.css` and
    `kit/shots.js` after the kit, and write its
    `Yap.scene({...})` config (see [The scene config](#the-scene-config) and
    [Shots](#shots)). Put every image it uses in the scene's own `img/`
-   folder. Captions come from the post-cut words minus the scene's start:
-   1 to 3 words each, broken on punctuation, with the one word that matters
-   marked `*word*`. Time each move to the word that names it: a marker lands
-   as the word starts, a lens pops 0.1 s before, the cursor arrives 0.1 s
-   before its click. Draw stills of the moments that matter with
-   `tools/preview.mjs` and look at them.
+   folder. **Time every move on a word, never on seconds:** load `cues.js`
+   before the kit and write `at: cue("pixel art") - 0.1` (see
+   [Cues](#cues)). A marker lands as the word starts, a lens pops 0.1 s
+   before, the cursor arrives 0.1 s before its click. A new take or a trimmed
+   pause then re-times every scene with no code edit. **Scenes draw no caption
+   text** (the kit refuses a `captions` key): the captions are the overlay, step
+   9. Draw stills of the moments that matter with `tools/preview.mjs` and look
+   at them.
 9. **Make the head pop-outs** with `tools/make_pop.py` (see
-   [Head room](#head-room)).
-10. **Check the scenes** with `check_graphics` (the workspace and the film
-    from `beats.py`, once the files are sent in step 12; poll
-    `graphics_status`). It draws every scene on a capture box at a few
-    times, twice in two orders, in seconds, and reads the files for
-    hazards. `passed` must be true before you pay for a render; each finding
-    says what to fix and, for `not_repeatable`, the time, area and HTML
-    elements. `tools/check_repeat.mjs` does the repeat part on your machine
-    while you write scenes, before anything is sent.
+   [Head room](#head-room)), then **the caption overlay**: copy
+   `files/scenes/overlay` into the workspace (`use_style` already did), copy
+   `beats.js` from step 6 into it, and in its `index.html` set `emphasis` (the
+   one word that matters in each caption, drawn in the flair italic) and `fix`
+   for any word the transcript got wrong (see [The caption overlay](#the-caption-overlay)).
+10. **Check the scenes and the overlay** with `check_graphics` (the workspace
+    and each film, `film.json` and `film-overlay.json`, once the files are
+    sent in step 12; poll `graphics_status`). It draws every scene on a
+    capture box at a few times, twice in two orders, in seconds, and reads the
+    files for hazards. `passed` must be true before you pay for a render;
+    each finding says what to fix and, for `not_repeatable`, the time, area
+    and HTML elements. Scenes need `cues.js` to draw: pass `cues {project}`
+    wherever the call takes it. Where it does not (`check_graphics` and
+    `graphics_frame` read the workspace as it is), run `python3
+    tools/make_cues.py words.json film.json --scenes scenes` (and again with
+    `film-overlay.json`) first and send those `cues.js` files: they are the
+    same files, from the same words. A scene without `cues.js` stops with
+    "cues.js is not loaded", a phrase the take doesn't say with `cue: "..." is
+    not said`; neither silently times at 0. `tools/check_repeat.mjs` does the
+    repeat part on your machine while you write scenes, before anything is
+    sent.
 11. **Sound.** Lay sound effects on the moves and a music bed under the voice
     (see [Sound](#sound)). The result is `sfx_stem.wav` and `music_bed.wav`,
     both exactly the film's length.
@@ -190,13 +213,18 @@ sent it. What the take needs:
     served on its own, so every scene folder holds its own copy of the kit,
     its images and its `pop.mov`: `<scene>/index.html`, `<scene>/kit/*.css`,
     `<scene>/kit/*.js`, `<scene>/kit/fonts/*.woff2`, `<scene>/img/*`,
-    `<scene>/pop.mov`. Don't send the extracted `pop/` stills; the renderer
-    makes them from `pop.mov`. `graphics_write` lists every path with its
+    `<scene>/pop.mov`; the overlay folder holds `index.html`, `beats.js` and the
+    kit. Don't send `cues.js` for a render (`make_graphics` writes it) and
+    don't send the extracted `pop/` stills; the renderer makes them from
+    `pop.mov`. `graphics_write` lists every path with its
     sha256; identical files upload once, so PUT only the ones it says are
     missing.
-13. **Render the graphics.** `make_graphics` with the workspace, the film from
-    `beats.py`, `name` `<project>-graphics`, an `idempotency_key` and the
-    project. Poll `graphics_status`. On "not repeatable" or a page error, fix
+13. **Render the graphics and the overlay.** `make_graphics` twice, both with
+    the workspace, the project and `cues: {project}` (so each scene folder gets
+    `cues.js` from the cut's words): the graphics with `film.json`, `name`
+    `<project>-graphics`; the captions with `film-overlay.json` (`alpha:
+    true`), `name` `<project>-captions`. Each has its own `idempotency_key`.
+    Poll `graphics_status`. On "not repeatable" or a page error, fix
     the scene it names (the error gives `t` and the elements),
     `check_graphics` it, and render again: unchanged scenes come from the
     cache. Two strikes: after 2 `not_repeatable` failures on one scene,
@@ -205,11 +233,11 @@ sent it. What the take needs:
     job's own retry needs nothing. `output_seconds` must equal the cut's
     length.
 14. **Place it.** One `edit`:
-    - `add_media` the graphics and the two sound stems, and `add_track` `v3`,
-      `a2` and `a3`.
+    - `add_media` the graphics, the caption overlay and the two sound stems, and
+      `add_track` `v3`, `v4`, `a2` and `a3`.
     - The graphics on `v1` from 0 for the whole cut, full frame. It is
-      opaque: it is the ground, the cards, the captions, the window's frame
-      and the head pop-out.
+      opaque: it is the ground, the cards, the window's frame and the head
+      pop-out. It draws no captions.
     - The presenter on `v2` is drawn over it. `set_layout` on `v2` per beat
       range (the ranges from `beats.json`):
       - **split:** the window, `{x: 56, y: 604, width: 889, height: 328,
@@ -224,6 +252,11 @@ sent it. What the take needs:
         fit: "cover"}`. From the window it glides to full frame (a third of a
         second), which reads as a push-in.
     - `sfx_stem.wav` on `a2` and `music_bed.wav` on `a3`, both from 0.
+    - The captions on their own track `v4` (`add_track` it too), above the
+      graphics, the presenter and the pill: `add_media` the overlay video and
+      `insert_clip` it from 0 for the whole cut, full frame `{x: 0, y: 0,
+      width: 1000, height: 1000}` (a layout is required; the film is
+      transparent, so everything under it shows through). Don't set `cut`.
     - The CTA pill on `v3`: a second clip of the graphics, source from the
       CTA scene's start for as long as is left, placed at the moment the
       presenter says the ask (the keyword), with layout `{x: 112, y: 631,
@@ -231,11 +264,15 @@ sent it. What the take needs:
       height: 123}, shape: "rounded", radius: 400}`. The crop sits a unit
       inside the pill so no ground shows at its edge.
 15. **Check.** Run the checks below and fix what fails.
-16. **Render and hand it over.** `render` with `loudness: -14` and
-    `max_peak: -1`, poll `render_status`, then `set_review_state`
-    `ready_for_review`. Give the person `output.watch_url`, the reference it
-    recreates, the script table, and what the graphics and render jobs cost
-    (`usage.vcpu_seconds` at $0.03 per vCPU-minute).
+16. **Render and hand it over.** Review rounds use the draft films (fps 15,
+    `draft: 540`) and a `render` at `height: 720`. For the final run
+    `tools/beats.py --final` (same cuts; fps 30, no `draft`), `make_graphics`
+    both films again with `cues`, and `swap_media` the clips on `v1`, `v3` and
+    `v4`. Then `render` with `loudness: -14` and `max_peak: -1`, poll
+    `render_status`, then `set_review_state` `ready_for_review`. Give the
+    person `output.watch_url`, the reference it recreates, the script table,
+    and what the graphics, caption and render jobs cost (`usage.vcpu_seconds`
+    at $0.03 per vCPU-minute).
 
 ## Real pages and clicks
 
@@ -285,17 +322,18 @@ waits for every image before the first frame is drawn:
 ```html
 <link rel="stylesheet" href="kit/yap.css">
 <link rel="stylesheet" href="kit/shots.css">
+<script src="cues.js"></script>
 <script src="kit/yap.js"></script>
 <script src="kit/shots.js"></script>
 <script>
+const claim = cue("checks its");
 Yap.scene({
   seconds: 4.87, layout: "split",
   cards: [{type: "page", at: 0, img: "img/page.png", iw: 1080, ih: 4800,
     w: 1000, h: 664, y: -77, scale: 1, popFrom: 1, url: "github.com/owner/tool", life: 4.7,
-    cam: [{at: 0, cx: 540, cy: 330, z: 0.926}, {at: 1.6, cx: 540, cy: 3198, z: 1.46, dur: 0.55}],
-    lenses: [{at: 0.34, until: 1.55, rect: [70, 332, 232, 62], scale: 1.9, dx: 150, dy: 30}],
-    marks: [{at: 2.26, rect: [637, 3180, 178, 36]}]}],
-  captions: [[0.08, 0.54, "This *free* skill"]],
+    cam: [{at: 0, cx: 540, cy: 330, z: 0.926}, {at: claim - 0.3, cx: 540, cy: 3198, z: 1.46, dur: 0.55}],
+    lenses: [{at: cue("free skill"), until: claim - 0.3, rect: [70, 332, 232, 62], scale: 1.9, dx: 150, dy: 30}],
+    marks: [{at: claim, rect: [637, 3180, 178, 36]}]}],
   pop: {fps: 30, frames: 146}
 });
 Yap.shots();
@@ -319,6 +357,61 @@ beat (never a constant drift), a marker for every claim word, a lens for a
 number or a name, the cursor clicking the real button the line talks about, a
 demo clip per tool named, a counter that lands on the true number. One move
 per spoken phrase; two at once only when they say the same thing.
+
+## Cues
+
+`make_graphics` with `cues {project}` reads the words heard on the project's
+timeline (`timeline_words`, as edited) and writes `cues.js` into every scene
+folder of the film. Load it before the kit and time every move on a word:
+
+```html
+<script src="cues.js"></script>
+<script src="kit/yap.js"></script>
+<script>
+const stars = cue("eleven thousand");   // page time the phrase starts
+Yap.scene({layout: "card", seconds: 2.77, cards: [{type: "odo", at: stars - 0.14, value: 11536}]});
+</script>
+```
+
+- `cue("phrase", n)` is when the nth (default first) saying of the phrase
+  starts, `cueEnd("phrase", n)` when it ends. Times are page times of that
+  scene, what `render(t)` is given. Case and punctuation don't matter.
+- Say enough words to be unique in the whole take (`cue("the loudness", 2)` for
+  the second one). A hyphenated word ("forty-two") is not found: anchor on the
+  words around it.
+- A phrase the take doesn't say throws `cue: "..." is not said`, and a scene
+  with no `cues.js` throws `cue(): cues.js is not loaded`. Both stop the page,
+  so `check_graphics` and `graphics_frame` report them; nothing falls back to 0.
+- `cues.js` holds the whole take's words: a changed take re-draws every scene,
+  as it should. Don't edit the file; `make_graphics` rewrites it.
+- The pill scene and anything that is not on a word keep plain seconds.
+
+## The caption overlay
+
+Captions (and a progress rail, for a style that has one) are one transparent
+film of their own, `film-overlay.json` (`alpha: true`), drawn by
+`files/scenes/overlay` and placed on its own track `v4` above the graphics.
+Scenes never draw caption text. A caption word fix or a rail change redraws
+this one film, not the scenes.
+
+The overlay builds its captions from the take's words (`cues.js`): 1 to 3
+words each, broken on punctuation or a pause, each shown from its first word,
+at y 850 on a split beat and y 1350 on a card beat (from `beats.js`), none on
+the face beat. Its config, in `overlay/index.html`:
+
+| Key | Meaning |
+| --- | --- |
+| `emphasis` | Words drawn in the flair italic and the accent (`["free", "Claude"]`): the one word per caption that matters. |
+| `fix` | Respell a word the transcript got wrong: `{"clawed": "Claude"}`. Fix it here, not in the transcript: a transcript edit changes `cues.js` and redraws every scene, a `fix` redraws only the overlay. |
+| `off` | `[[from, to]]` seconds with no caption (`cue()` works here). |
+| `look`, `accent` | `"ink"` for white captions with a dark edge; a hex accent. |
+| `y` | `{split, card}` caption heights. |
+| `rail` | `{steps: [{label, at}], x, y, width}`: numbered nodes and a fill that moves to each step at `at` (use `cue()`). Off unless set. |
+
+The overlay moves only opacity and a whole-pixel `translateY` (a caption
+rises 14 px as it appears), because a transparent film is drawn the same on
+every frame only for those. Keep it that way in any change: no `scale`,
+`rotate`, `blur`, `filter` or `drop-shadow`.
 
 ## Sound
 
@@ -351,8 +444,9 @@ in the strip just above the window, so it overlaps the window's frame. This
 is on by default; a split beat without it is unfinished.
 
 Geometry (pixels on the 1080x1920 frame): the window is x 60, y 1160, 960
-wide; the head strip is x 60, y 900, 960 x 260 (`Yap.LAYOUT.pop`). Captions
-sit at y 850 to 930 and split cards end by y 830, so nothing covers the head.
+wide; the head strip is x 60, y 900, 960 x 260 (`Yap.LAYOUT.pop`). The
+caption overlay sits at y 850 to 930 and split cards end by y 830, so nothing
+covers the head.
 
 1. **Place the crown.** Matte a few source frames (any background-removal
    model your agent uses) and find the top row of the head, `crown` (source
@@ -361,8 +455,9 @@ sit at y 850 to 930 and split cards end by y 830, so nothing covers the head.
    the crown then lands about 180 px above the window, inside the strip.
    Check that the mouth stays above y 1500 (the platform's buttons sit
    lower); if not, use a smaller 180.
-2. **Make the strips.** For each split scene, one still per film frame
-   (`round(seconds * 30)` stills): frame `n` (from 1) is timeline time
+2. **Make the strips.** For each split scene, one still per 30 fps frame
+   (`round(seconds * 30)` stills, whatever the film's fps: a 15 fps draft reads
+   every other still): frame `n` (from 1) is timeline time
    `scene start + (n - 1) / 30`. Map it back through the pause cuts to the
    source time, take that source frame, cut out the presenter (alpha from the
    matte; make fully clear pixels black so they pack small), take the source
@@ -374,7 +469,7 @@ sit at y 850 to 930 and split cards end by y 830, so nothing covers the head.
    `python3 tools/make_pop.py --video take.mp4 --cuts cuts.json --crop-y 302
    --scene 01-hook:0:4.3667 --scene 04-tour:8.9333:5.1 --scenes scenes`.
 3. **Wire the scene.** Add `pop: {fps: 30, frames: <count>}` to the scene
-   config; `beats.py` already put `extract: [{video: "pop.mov", frames:
+   config (`fps` stays 30 in a 15 fps draft: it indexes the stills by time); `beats.py` already put `extract: [{video: "pop.mov", frames:
    "pop/%04d.png"}]` on every split scene of the film. The kit loads
    `pop/0001.png`... one per frame and draws it over the window's edge. To
    preview locally, extract them yourself:
@@ -389,7 +484,8 @@ timeline shows (post-cut times) and the line doesn't show.
 A scene page loads the kit and calls `Yap.scene(cfg)` once (then
 `Yap.shots()` when it uses shots).
 
-Times are seconds inside the scene. Text marks: `[boxed]` (accent box),
+Times are seconds inside the scene, written as `cue("phrase")` plus an offset
+(see [Cues](#cues)). Text marks: `[boxed]` (accent box),
 `*flair*` (serif italic in the accent), `^accent^` (accent color).
 
 | Key | Meaning |
@@ -400,7 +496,7 @@ Times are seconds inside the scene. Text marks: `[boxed]` (accent box),
 | `title` | `{text, at, until}`: the header at the top. |
 | `cards` | Each `{type, at, until?, x?, y?, scale?, popFrom?, ...}`; one card shows at a time unless you place them with `x`, `y`. `popFrom` is the scale a card pops in from (default 0.88; 1 for no growth); `from` belongs to the card type (a counter's start value). |
 | `notes` | Hand-placed stickers `{text, x, y, at, until?, rot?}`. |
-| `captions` | `[start, end, text]`, 1 to 3 words. Omit on `face`. |
+| `captions` | Not here: captions are the [overlay](#the-caption-overlay). A scene config with `captions` throws. |
 | `pop` | On `split`: `{fps: 30, frames}`, the head pop-out stills (see [Head room](#head-room)). |
 | `cta` | On `face`: `{lead: "comment", keyword: "SKILLS"}`. |
 | `cursor`, `cursorUntil` | A pointer `[{at, x, y, click?, travel?}]` that moves and clicks, in frame pixels. (A `page` card has its own, in the still's pixels.) |
@@ -441,6 +537,17 @@ sharper or softer depending on the frame before it. If you add your own
 elements, follow the same rules and the ones in the vidjutsu-motion-graphics
 skill, and run `check_graphics`.
 
+**A JSON scene.** A beat can also be a `scene.json` instead of a page:
+`files/scenes/json-install` is one (an install beat: header, a terminal that
+types on `cue("one line")`, a pill, an arrow drawn on `cue("any agent")`),
+drawn in this look by `kit/theme.json` (the palette, the kit's fonts, the
+54 px grid). Its film entry is `{"dir": "json-install", "entry":
+"scene.json", "seconds": 5.5}`, its folder holds the theme and the font files
+under `kit/` like any scene, and its sample `cues.json` lets it draw on its
+own (don't send it for a render; `make_graphics` writes it). Every object has
+an `id`, so a review comment names the element it is pinned on and a fix is
+`patch_scene` on that id; see the vidjutsu-motion-graphics skill.
+
 ## The tools
 
 All in `files/tools/`, run on your machine. Chrome is found at its macOS path;
@@ -450,7 +557,8 @@ set `CHROME` to the binary elsewhere.
 | --- | --- |
 | `capture_page.mjs` | A real page as one 1080 px wide still, with the boxes of the phrases you name, and an optional click. |
 | `make_sheet.py` | A demo GIF or video as a 4x4 sprite sheet for the `demo` card. |
-| `beats.py` | Scene starts and lengths from the post-cut words; writes `beats.json` and `film.json`. |
+| `beats.py` | Scene starts and lengths from the post-cut words; writes `beats.json`, `beats.js` (for the overlay), `film.json` and `film-overlay.json`. Drafts (15 fps, 540) by default, `--final` for 30 fps full size. |
+| `make_cues.py` | `cues.js` for each scene from `words.json`, the files `make_graphics` writes with `cues`; for checks and previews before the first render. |
 | `preview.mjs` | Stills of any scene at any times, to look at before rendering. |
 | `check_repeat.mjs` | Draws each scene forward then backward and fails a frame that came out visibly different. |
 | `make_pop.py` | The head pop-out strips for every split scene. |
@@ -464,11 +572,11 @@ set `CHROME` to the binary elsewhere.
 Changed are filled in. Every number on screen was checked at its source
 today.
 
-**Scenes.** `check_graphics` answers `passed: true` for the film, with no
-page errors.
+**Scenes.** `check_graphics` answers `passed: true` for the film and for the
+overlay film, with no page errors. No scene page holds caption text.
 
-**Graphics.** `graphics_status` succeeded and `output_seconds` equals the
-cut's length (within one frame).
+**Graphics.** `graphics_status` succeeded for both films and `output_seconds`
+equals the cut's length (within one frame) for each.
 
 **Frames.** `frame` at 0.1 s into each beat, at its middle, and 0.05 s before
 its end, plus one still a frame after the pill comes in. It passes when:
@@ -480,7 +588,7 @@ its end, plus one still a frame after the pill comes in. It passes when:
   cursor's tip is on the button when the ring goes off.
 - Cards and notes end above the caption, and the caption above the crown.
 - On card beats no presenter shows at all.
-- Captions and headers are whole and inside the frame's safe zone (120 px at
+- Captions (from the overlay on `v4`) and headers are whole and inside the frame's safe zone (120 px at
   the sides, nothing important under y 1600 except the window).
 - The pill on the CTA reads as one clean shape, no ground showing at its
   corners.
@@ -503,5 +611,7 @@ graphics again (only that scene is drawn), and `swap_media` the clips on
 
 Changes come back as words or as comments (`comments`). A wording, card or
 timing fix is a patch to one scene, plus its line in `events.json` if a move
-changed. A different line from the presenter means a new take and a new cut:
+changed. A caption fix (a misheard word, which word is in italics, the rail)
+is a patch to `overlay/index.html` only: `make_graphics` the overlay film
+again and `swap_media` the clip on `v4`; no scene is drawn. A different line from the presenter means a new take and a new cut:
 redo steps 4 to 14.

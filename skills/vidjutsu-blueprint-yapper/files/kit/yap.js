@@ -1,4 +1,5 @@
-// Blueprint Yapper kit: layout, captions, cards and motion.
+// Blueprint Yapper kit: layout, cards and motion. (Captions are not drawn here:
+// they are their own transparent film, see overlay.js.)
 //
 // A scene page calls Yap.scene({...}) once. It builds every element up front
 // and defines window.render(t), which sets every moving property from t alone
@@ -6,7 +7,7 @@
 // can be drawn first, last or twice and come out the same.
 //
 // Frame: 1080x1920. Three layouts, one per scene:
-//   split  cards on top, caption in the gap, presenter window at the bottom,
+//   split  cards on top, presenter window at the bottom,
 //          with the presenter's head popping out over the window's top edge
 //   card   cards take the whole screen (the presenter track is hidden)
 //   face   presenter full frame (the CTA); the film only draws the CTA pill,
@@ -14,6 +15,16 @@
 (function () {
   "use strict";
   const Y = (window.Yap = {});
+
+  // ---- Word cues. make_graphics with `cues {project}` (or tools/make_cues.py)
+  // writes cues.js into the scene's folder: load it before this file and time
+  // the scene's moves with cue("phrase") (the page time the phrase starts),
+  // cueEnd("phrase") (when it ends) and a second argument n for the nth saying.
+  // Without cues.js a scene must fail loudly, never time itself at 0.
+  if (typeof window.cue !== "function") {
+    const missing = () => { throw new Error("cue(): cues.js is not loaded. Run make_graphics with cues {project} (or tools/make_cues.py), and put <script src=\"cues.js\"></script> before the kit in the scene page."); };
+    window.cue = missing; window.cueEnd = missing;
+  }
 
   // ---- Time helpers: pure functions of t.
   const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -33,11 +44,11 @@
   const L = {
     window: { x: 60, y: 1160, w: 960, h: 630 },
     pill: { x: 120, y: 1210, w: 840, h: 240 },
-    split: { top: 330, height: 500, caption: 890 },
+    split: { top: 330, height: 500 },
     // Head room: the strip just above the window where the presenter's head
-    // breaks out of it. Keep cards and captions out of it on split beats.
+    // breaks out of it. Keep cards out of it on split beats.
     pop: { x: 60, y: 900, w: 960, h: 260 },
-    card: { top: 290, height: 990, caption: 1390, scale: 1.3 },
+    card: { top: 290, height: 990, scale: 1.3 },
     titleTop: 168,
   };
   Y.LAYOUT = L;
@@ -576,6 +587,7 @@
 
   // ================= Scene =================
   Y.scene = function (cfg) {
+    if (cfg.captions) throw new Error("captions are not drawn in scenes: they are the overlay film (overlay/index.html). Remove `captions` from this scene.");
     const layout = cfg.layout || "split";
     const SECONDS = cfg.seconds;
     const body = document.body;
@@ -658,15 +670,6 @@
       return { n, e };
     });
 
-    // Caption.
-    let cap = null;
-    if (layout !== "face" && cfg.captions && cfg.captions.length) {
-      cap = el("div", "mv", body);
-      cap.id = "caption";
-      cap.style.top = (zone.caption - 40) + "px";
-    }
-    const caps = (cfg.captions || []).map((c) => ({ a: c[0], b: c[1], html: rich(c[2]) }));
-
     // CTA pill (face).
     let pill = null, pk2 = null;
     if (layout === "face" && cfg.cta) {
@@ -722,17 +725,6 @@
         const q = pop(t - n.at, (n.until == null ? SECONDS : n.until) - n.at);
         e.style.opacity = q.o; e.style.transform = `scale(${q.s}) rotate(${n.rot || -3}deg)`;
       });
-
-      if (cap) {
-        let cur = -1;
-        caps.forEach((c, i) => { if (t >= c.a - 0.02) cur = i; });
-        const c = caps[cur];
-        if (c && t < (caps[cur + 1] ? caps[cur + 1].a : Math.max(c.b + 0.4, SECONDS))) {
-          if (cap.dataset.i !== String(cur)) { cap.innerHTML = c.html; cap.dataset.i = String(cur); }
-          const k = E.outBack(span(t, c.a - 0.02, c.a + 0.12));
-          cap.style.opacity = 1; cap.style.transform = `scale(${0.88 + 0.12 * k})`;
-        } else { cap.style.opacity = 0; }
-      }
 
       if (pill) {
         const k = E.outBack(span(t, 0.12, 0.5));

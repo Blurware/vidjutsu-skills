@@ -120,9 +120,12 @@ name; don't guess what it looks like.
    `width` and `height` and re-lay out each page for the new frame (stage
    size, font sizes, positions) in the same `graphics_write`, then check a
    still of every scene before placing it: changing the film's size alone
-   crops or squeezes the cards. Then `make_graphics {workspace, film}`, poll
+   crops or squeezes the cards. Then `make_graphics {workspace, film, project,
+   cues: {project}}` (scenes time themselves on the take's words; review drafts
+   use `fps: 15` and `draft: 540`, the final `fps: 30`), poll
    `graphics_status`, then place `output.media` with `add_media` and
-   `insert_clip`. A style with `ready: false` has no kit yet: follow its guide
+   `insert_clip`. Captions a style draws are their own transparent film on
+   their own track, never part of the scenes (vidjutsu-motion-graphics). A style with `ready: false` has no kit yet: follow its guide
    with vidjutsu-motion-graphics.
 4. **Lay out screen and camera**, only when the style has `layouts` and the
    project has both a screen and a camera track: `apply_layout {project,

@@ -3,15 +3,19 @@
 <link rel="stylesheet" href="kit/yap.css">
 <link rel="stylesheet" href="kit/shots.css">
 </head><body>
+<script src="cues.js"></script>
 <script src="kit/yap.js"></script>
 <script src="kit/shots.js"></script>
 <script>
 // Beat: DETAIL (card). The thing it does, on its real output (no address bar): the camera snaps to it and one lens per item said.
-// Times are seconds inside this scene. Images (img/) are the sample's own
-// captures: replace each with your capture of your resource (capture_page.mjs,
-// make_sheet.py) and move rects and camera points to its pixels. Captions come
-// from the post-cut words: [start, end, text], 1 to 3 words, *word* = flair.
+// Times are seconds inside this scene; the beats are cued on the take's words:
+// cue("phrase") is when a phrase starts (cues.js, written by make_graphics with
+// cues {project}), so a new take re-times the scene. Images (img/) are the
+// sample's own captures: replace each with your capture of your resource
+// (capture_page.mjs, make_sheet.py) and move rects and camera points to its pixels.
+// Captions are not drawn here: they are the overlay film.
 // On a split beat add pop: {fps: 30, frames} once its pop.mov is in the folder.
+const list = ["the length", "frame size", "frame rate"].map((p) => cue(p)), loud = cue("the loudness", 2);
 Yap.scene({
   "layout": "card",
   "cards": [
@@ -31,22 +35,16 @@ Yap.scene({
       "tilt": {"rot": 3, "dur": 0.295},
       "cam": [
         {"at": 0, "cx": 1280, "cy": 640, "z": 0.62},
-        {"at": 0.013, "cx": 2002, "cy": 560, "z": 1.06, "dur": 0.327, "ease": "outQuint"}
+        {"at": list[0] - 0.07, "cx": 2002, "cy": 560, "z": 1.06, "dur": 0.327, "ease": "outQuint"}
       ],
       "lenses": [
-        {"at": 0.19, "until": 0.641, "rect": [1606, 330, 798, 88], "scale": 1.16, "pad": 0},
-        {"at": 0.641, "until": 1.322, "rect": [1606, 418, 798, 88], "scale": 1.16, "pad": 0},
-        {"at": 1.335, "until": 1.911, "rect": [1606, 506, 798, 88], "scale": 1.16, "pad": 0},
-        {"at": 1.924, "until": 2.239, "rect": [1606, 594, 798, 88], "scale": 1.16, "pad": 0},
-        {"at": 2.199, "rect": [1626, 712, 238, 82], "scale": 1.5, "dx": 60, "dy": 20, "radius": 45, "pad": 2}
+        {"at": list[0] + 0.06, "until": list[1] - 0.06, "rect": [1606, 330, 798, 88], "scale": 1.16, "pad": 0},
+        {"at": list[1] - 0.06, "until": list[2] - 0.06, "rect": [1606, 418, 798, 88], "scale": 1.16, "pad": 0},
+        {"at": list[2] - 0.04, "until": loud, "rect": [1606, 506, 798, 88], "scale": 1.16, "pad": 0},
+        {"at": loud, "until": loud + 0.3, "rect": [1606, 594, 798, 88], "scale": 1.16, "pad": 0},
+        {"at": loud + 0.28, "rect": [1626, 712, 238, 82], "scale": 1.5, "dx": 60, "dy": 20, "radius": 45, "pad": 2}
       ]
     }
-  ],
-  "captions": [
-    [0.08, 0.48, "the *length*"],
-    [0.52, 1.18, "the frame *size*"],
-    [1.24, 1.74, "the frame *rate*"],
-    [1.78, 2.32, "the *loudness*"]
   ],
   "seconds": 2.4
 });

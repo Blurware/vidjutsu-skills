@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "colors": {
+    "bg": "#F3F2EE", "panel": "#FFFFFF", "panel2": "#F7F6F2", "raised": "#FFFFFF",
+    "line": "rgba(17,18,20,.10)", "line2": "rgba(17,18,20,.16)", "dot": "rgba(20,20,20,.14)",
+    "text": "#111214", "mute": "#5E6066",
+    "accent": "#2F6BFF", "accentInk": "#FFFFFF", "accentSoft": "rgba(47,107,255,.12)", "accentGlow": "rgba(47,107,255,.22)",
+    "code": "#15171C", "codeText": "#E7E9EE", "good": "#17945A", "bad": "#E0533D",
+    "grid": "rgba(20,20,20,.055)", "glow": "rgba(47,107,255,.06)"
+  },
+  "fonts": { "body": "Inter", "display": "Bricolage", "mono": "Mono" },
+  "faces": [
+    { "family": "Bricolage", "src": "fonts/bricolage.woff2", "weight": "200 800" },
+    { "family": "Inter", "src": "fonts/inter.woff2", "weight": "100 900" },
+    { "family": "Mono", "src": "fonts/jetbrains-mono.woff2", "weight": "100 800" }
+  ],
+  "radius": 26,
+  "ground": "grid",
+  "gridSize": 54,
+  "glow": false,
+  "motion": { "dur": 0.34, "ease": "out", "spring": { "damping": 6.2, "frequency": 10.5 } }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="kit/overlay.css">
+</head><body>
+<script src="cues.js"></script>
+<script src="beats.js"></script>
+<script src="kit/overlay.js"></script>
+<script>
+// The captions as their own transparent film (film-overlay.json, alpha: true).
+// Times come from the take's words (cues.js) and the beats' layouts (beats.js,
+// written by tools/beats.py), so a new take needs no edit here.
+//   fix       respell a word the transcript got wrong: {"clawed": "Claude"}
+//   emphasis  the one word per caption that matters (flair italic, accent)
+//   off       [[from, to]] seconds with no caption
+//   look      "ink" for white captions with a dark edge; accent: a hex colour
+Overlay.scene({
+  emphasis: ["free", "Claude", "videos", "checks", "eleven", "forty-two", "captions", "vertical", "silences", "loudness",
+             "clever", "measures", "length", "size", "rate", "guessing", "computer", "keys", "FFmpeg", "Codex"],
+  fix: {}
+});
+</script>
+</body></html>

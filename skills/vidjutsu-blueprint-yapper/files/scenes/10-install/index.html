@@ -3,22 +3,27 @@
 <link rel="stylesheet" href="kit/yap.css">
 <link rel="stylesheet" href="kit/shots.css">
 </head><body>
+<script src="cues.js"></script>
 <script src="kit/yap.js"></script>
 <script src="kit/shots.js"></script>
 <script>
 // Beat: INSTALL (split). The requirement highlighted on the README, then the site's install box: the cursor clicks Copy.
-// Times are seconds inside this scene. Images (img/) are the sample's own
-// captures: replace each with your capture of your resource (capture_page.mjs,
-// make_sheet.py) and move rects and camera points to its pixels. Captions come
-// from the post-cut words: [start, end, text], 1 to 3 words, *word* = flair.
+// Times are seconds inside this scene; the beats are cued on the take's words:
+// cue("phrase") is when a phrase starts (cues.js, written by make_graphics with
+// cues {project}), so a new take re-times the scene. Images (img/) are the
+// sample's own captures: replace each with your capture of your resource
+// (capture_page.mjs, make_sheet.py) and move rects and camera points to its pixels.
+// Captions are not drawn here: they are the overlay film.
 // On a split beat add pop: {fps: 30, frames} once its pop.mov is in the folder.
+const install = cue("FFmpeg") + 0.2;                    // the site card comes in
+const copy = cue("installed") + 0.05 - install;           // the click, in the site card's own time
 Yap.scene({
   "layout": "split",
   "cards": [
     {
       "type": "page",
       "at": 0,
-      "until": 0.967,
+      "until": install + 0.1,
       "img": "img/verify.png",
       "iw": 1080,
       "ih": 1600,
@@ -34,12 +39,12 @@ Yap.scene({
         {"at": 0.064, "cx": 452, "cy": 484, "z": 1.22, "dur": 0.322}
       ],
       "marks": [
-        {"at": 0.403, "rect": [66, 463, 744, 36], "dur": 0.322}
+        {"at": cue("need") + 0.01, "rect": [66, 463, 744, 36], "dur": 0.322}
       ]
     },
     {
       "type": "page",
-      "at": 0.87,
+      "at": install,
       "until": 9,
       "img": "img/site.png",
       "iw": 1080,
@@ -59,17 +64,12 @@ Yap.scene({
       ],
       "cursor": [
         {"at": 0.04, "x": 520, "y": 1010},
-        {"at": 0.419, "x": 830, "y": 828, "click": true, "travel": 0.339}
+        {"at": copy, "x": 830, "y": 828, "click": true, "travel": 0.339}
       ],
       "lenses": [
-        {"at": 0.419, "rect": [754, 786, 148, 76], "scale": 1.35, "radius": 18, "pad": 2}
+        {"at": copy, "rect": [754, 786, 148, 76], "scale": 1.35, "radius": 18, "pad": 2}
       ]
     }
-  ],
-  "captions": [
-    [0.08, 0.56, "You just need"],
-    [0.66, 1.18, "*FFmpeg*"],
-    [1.24, 1.72, "installed"]
   ],
   "seconds": 1.8
 });

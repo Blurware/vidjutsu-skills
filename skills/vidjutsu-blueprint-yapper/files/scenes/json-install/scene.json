@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "theme": "kit/theme.json",
+  "camera": {
+    "keys": [
+      { "at": 0.4, "dur": 3.2, "ease": "linear", "zoom": 1.02 },
+      { "at": "cue(\"any agent\") - 0.1", "dur": 0.45, "ease": "inOut", "zoom": 1.05 }
+    ]
+  },
+  "objects": [
+    { "id": "title", "type": "text", "x": 540, "y": 230, "w": 940, "align": "center",
+      "text": "Install it in one line", "font": "display", "size": 74, "weight": 800,
+      "enter": { "at": 0, "effect": "rise", "dur": 0.34 } },
+    { "id": "term", "type": "terminal", "title": "zsh", "x": 540, "y": 520, "w": 940, "h": 300,
+      "size": 34,
+      "lines": [
+        { "text": "npx skills add example/tool" },
+        { "text": "added 1 skill", "kind": "ok" },
+        { "text": "tool init" },
+        { "text": "ready: works with any agent", "kind": "ok" }
+      ],
+      "enter": { "at": "cue(\"one line\") - 0.1", "effect": "type", "cps": 30 } },
+    { "id": "badge", "type": "chip", "x": 880, "y": 372, "z": 5, "size": 30, "style": "accent",
+      "text": "free", "rotate": 4,
+      "enter": { "at": "cue(\"one line\") + 0.6", "effect": "pop" } },
+    { "id": "arrow", "type": "path", "anchor": "top-left", "x": 150, "y": 690, "w": 330, "h": 110, "z": 4,
+      "d": "M10 0 C 0 80, 120 100, 320 90", "stroke": "accent", "thickness": 6,
+      "enter": { "at": "cue(\"any agent\")", "effect": "draw", "dur": 0.5 } },
+    { "id": "agents", "type": "chip", "x": 660, "y": 780, "z": 5, "size": 34,
+      "text": "CLI · MCP · API",
+      "enter": { "at": "cue(\"any agent\") + 0.3", "effect": "pop" },
+      "keys": [ { "at": "cue(\"any agent\") + 0.9", "style": "hl" } ] }
+  ]
+}

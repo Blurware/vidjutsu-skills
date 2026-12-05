@@ -34,11 +34,11 @@ All four ship in `files/kit/fonts/` under the SIL Open Font License 1.1.
 | --- | --- | --- |
 | Title | top 168, sides 70 | |
 | Cards, split | y 330 to 830 (cards shrink to fit) | |
-| Caption, split | centered on y 890 | |
+| Caption, split (overlay film) | centered on y 890 | |
 | Head pop-out strip | x 60, y 900, 960x260; crown about 180 px above the window | |
 | Presenter window | x 60, y 1160, 960x630, radius 26 | x 56, y 604, 889x328, radius 24 |
 | Cards, card layout | y 290 to 1280, scaled 1.3 | |
-| Caption, card layout | centered on y 1390 | |
+| Caption, card layout (overlay film) | centered on y 1390 | |
 | CTA pill | x 120, y 1210, 840x240 | x 112, y 631, 776x123 (a unit inside), radius 400 |
 
 The window's frame (a 4 px accent edge and eight square handles, like a
@@ -55,8 +55,9 @@ inside the edit and leans out of it.
 - **Pop out:** 0.16 s, ease in, slight shrink.
 - **Counters:** ease out over 1.3 to 3.2 s to the real value.
 - **Typing:** 30 characters a second, then the result line 0.1 s later.
-- **Captions:** each group scales in from 0.88 in a tenth of a second and
-  cuts to the next; no fade between groups.
+- **Captions:** each group rises 14 px and fades in over a tenth of a second
+  and cuts to the next; no fade between groups. They are the overlay film,
+  so only opacity and whole-pixel moves are used.
 - **Window:** glides to full frame for the CTA in a third of a second; hides
   with a cut on card beats.
 - **Page camera:** eases (0.4 to 0.55 s, in-out cubic) or cuts between two or
