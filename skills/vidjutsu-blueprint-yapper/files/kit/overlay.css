@@ -1,0 +1,49 @@
+/* Blueprint Yapper overlay: the captions (and a progress rail, if a style has
+   one) as their own transparent film. Nothing here paints a ground: the page
+   stays see-through, so the film (alpha: true) lays over the graphics and the
+   presenter on its own track. Same fonts and caption look as the scenes had. */
+
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolage.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Inter"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Flair"; src: url(fonts/instrument-serif-italic.woff2) format("woff2"); font-style: italic; font-weight: 400; }
+
+:root {
+  --accent: #2F6BFF;
+  --accent-ink: #FFFFFF;
+  --cap-ink: #111214;          /* caption text (paper look) */
+  --cap-edge: transparent;     /* caption outline (ink look uses a dark edge) */
+  --rail-off: rgba(17, 18, 20, 0.16);
+  --f-display: "Bricolage", "Inter", sans-serif;
+  --f-ui: "Inter", sans-serif;
+  --f-flair: "Flair", Georgia, serif;
+}
+body[data-look="ink"] {
+  --cap-ink: #FFFFFF;
+  --cap-edge: rgba(0, 0, 0, 0.55);
+  --rail-off: rgba(255, 255, 255, 0.22);
+}
+
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+body { position: relative; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; will-change: auto !important; }
+
+/* Captions: 1 to 3 words, centred. Only opacity and a whole-pixel translateY
+   move (no scale, rotate, blur or shadow), so every frame of an alpha film
+   draws the same whatever came before it. */
+.cap { position: absolute; left: 40px; right: 40px; text-align: center; font-family: var(--f-display); font-weight: 800;
+       font-size: 76px; letter-spacing: -0.02em; line-height: 1; color: var(--cap-ink);
+       -webkit-text-stroke: 10px var(--cap-edge); paint-order: stroke fill; white-space: nowrap; opacity: 0; }
+.cap .fl { font-family: var(--f-flair); font-style: italic; font-weight: 400; color: var(--accent);
+           font-size: 1.12em; letter-spacing: 0; -webkit-text-stroke: 0; }
+
+/* Progress rail (a style that has one): a track, a fill and numbered nodes. */
+.rail { position: absolute; opacity: 0; }
+.rail .track { position: absolute; left: 18px; right: 18px; top: 16px; height: 4px; border-radius: 2px; background: var(--rail-off); }
+.rail .fill { position: absolute; left: 18px; top: 16px; height: 4px; border-radius: 2px; background: var(--accent); }
+.rail .node { position: absolute; top: 0; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; border: 3px solid var(--rail-off);
+              background: var(--paper, #F3F2EE); font: 800 18px/30px var(--f-ui); text-align: center; color: var(--cap-ink); }
+body[data-look="ink"] .rail .node { background: #0E0F12; }
+.rail .node.done { border-color: var(--accent); color: var(--accent); }
+.rail .node.on, body[data-look="ink"] .rail .node.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.rail .lab { position: absolute; top: 46px; transform: translateX(-50%); font: 600 25px/1 var(--f-ui); color: var(--cap-ink); opacity: 0.55; white-space: nowrap; letter-spacing: 0.02em; }
+.rail .lab.on { opacity: 1; }

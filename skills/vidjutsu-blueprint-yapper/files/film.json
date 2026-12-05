@@ -1,7 +1,8 @@
 {
   "width": 1080,
   "height": 1920,
-  "fps": 30,
+  "fps": 15,
+  "draft": 540,
   "subframes": 1,
   "scenes": [
     {

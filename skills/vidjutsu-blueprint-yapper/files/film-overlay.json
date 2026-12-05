@@ -1,0 +1,14 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 15,
+  "draft": 540,
+  "subframes": 1,
+  "alpha": true,
+  "scenes": [
+    {
+      "dir": "overlay",
+      "seconds": 32.6333
+    }
+  ]
+}

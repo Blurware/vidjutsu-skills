@@ -3,15 +3,19 @@
 <link rel="stylesheet" href="kit/yap.css">
 <link rel="stylesheet" href="kit/shots.css">
 </head><body>
+<script src="cues.js"></script>
 <script src="kit/yap.js"></script>
 <script src="kit/shots.js"></script>
 <script>
 // Beat: HOOK (split). The real repo page: a lens lifts the name, the camera cuts down to the line that matches the promise, markers land on the claim words.
-// Times are seconds inside this scene. Images (img/) are the sample's own
-// captures: replace each with your capture of your resource (capture_page.mjs,
-// make_sheet.py) and move rects and camera points to its pixels. Captions come
-// from the post-cut words: [start, end, text], 1 to 3 words, *word* = flair.
+// Times are seconds inside this scene; the beats are cued on the take's words:
+// cue("phrase") is when a phrase starts (cues.js, written by make_graphics with
+// cues {project}), so a new take re-times the scene. Images (img/) are the
+// sample's own captures: replace each with your capture of your resource
+// (capture_page.mjs, make_sheet.py) and move rects and camera points to its pixels.
+// Captions are not drawn here: they are the overlay film.
 // On a split beat add pop: {fps: 30, frames} once its pop.mov is in the folder.
+const free = cue("free"), edit = cue("edit your"), videos = cue("videos"), actually = cue("actually"), checks = cue("checks");
 Yap.scene({
   "layout": "split",
   "cards": [
@@ -30,25 +34,17 @@ Yap.scene({
       "life": 4.398,
       "cam": [
         {"at": 0, "cx": 540, "cy": 330, "z": 0.926},
-        {"at": 1.497, "cx": 540, "cy": 3198, "z": 1.46, "dur": 0.515},
-        {"at": 2.826, "cx": 690, "cy": 3294, "z": 1.62, "dur": 0.421}
+        {"at": edit - 0.3, "cx": 540, "cy": 3198, "z": 1.46, "dur": 0.515},
+        {"at": actually - 0.15, "cx": 690, "cy": 3294, "z": 1.62, "dur": 0.421}
       ],
       "lenses": [
-        {"at": 0.318, "until": 1.45, "rect": [70, 332, 232, 62], "scale": 1.9, "dx": 150, "dy": 30}
+        {"at": free, "until": edit - 0.3, "rect": [70, 332, 232, 62], "scale": 1.9, "dx": 150, "dy": 30}
       ],
       "marks": [
-        {"at": 2.115, "rect": [637, 3180, 178, 36]},
-        {"at": 3.35, "rect": [554, 3276, 317, 36]}
+        {"at": videos - 0.1, "rect": [637, 3180, 178, 36]},
+        {"at": checks, "rect": [554, 3276, 317, 36]}
       ]
     }
-  ],
-  "captions": [
-    [0.08, 0.84, "This *free* skill"],
-    [0.9, 1.66, "lets *Claude* Code"],
-    [1.78, 2.54, "edit your *videos*"],
-    [2.7, 3.28, "and it actually"],
-    [3.36, 3.74, "*checks* its"],
-    [3.8, 4.3, "own work"]
   ],
   "seconds": 4.3667
 });
