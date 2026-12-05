@@ -17,13 +17,18 @@ The helper below is the engine's own, byte for byte.
 import argparse, json, os
 HELPER = r'''(function () {
   var norm = function (s) { return String(s).toLowerCase().replace(/[^\p{L}\p{N}']+/gu, " ").trim(); };
-  var words = window.CUES.words.map(function (w) { return norm(w.text); });
+  var parts = function (s) { return norm(s).split(" ").filter(Boolean); };
+  var tokens = [], owner = [];
+  window.CUES.words.forEach(function (w, k) {
+    parts(w.text).forEach(function (p) { tokens.push(p); owner.push(k); });
+  });
   function find(phrase, n) {
-    var want = norm(phrase).split(" ").filter(Boolean), seen = 0;
-    for (var i = 0; i + want.length <= words.length; i++) {
+    var want = parts(phrase), seen = 0;
+    if (!want.length) throw new Error("cue: \"" + phrase + "\" has no words");
+    for (var i = 0; i + want.length <= tokens.length; i++) {
       var ok = true;
-      for (var j = 0; j < want.length; j++) if (words[i + j] !== want[j]) { ok = false; break; }
-      if (ok && ++seen === (n || 1)) return [i, i + want.length - 1];
+      for (var j = 0; j < want.length; j++) if (tokens[i + j] !== want[j]) { ok = false; break; }
+      if (ok && ++seen === (n || 1)) return [owner[i], owner[i + want.length - 1]];
     }
     throw new Error("cue: \"" + phrase + "\" is not said" + (n > 1 ? " " + n + " times" : "") + " in the take");
   }
