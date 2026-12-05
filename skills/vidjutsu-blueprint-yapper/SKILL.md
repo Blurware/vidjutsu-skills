@@ -3,7 +3,7 @@ name: vidjutsu-blueprint-yapper
 description: Make a Blueprint Yapper short with VidJutsu (say /vidjutsu-edit <take> blueprint-yapper), a 9:16 reel where a presenter talks in a window under animated graphics that show the tool, repo or library being shared, with the real page, real clicks and the tool's own demo footage, sound effects and a music bed. Use when the person asks for a Blueprint Yapper (blueprint-yapper), or for a Yapper without naming another Yapper style, a "this tool does X" short, or a short about a resource, and has a raw talking-head take (or will record one). Recreates one proven reel near verbatim and ships the look, the kit, starter scenes and the tools. Needs the VidJutsu MCP server or CLI.
 license: Apache-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   creator: VidJutsu
 ---
 
@@ -40,6 +40,7 @@ only where a step below says to.
 | `files/kit/fonts/` | Bricolage Grotesque, Inter, Instrument Serif italic, JetBrains Mono (all SIL OFL 1.1). |
 | `files/kit/overlay.css`, `files/kit/overlay.js` | The caption overlay: the captions (and a step rail, for a style that has one) as one transparent film. |
 | `files/scenes/01-hook` ... `11-cta` | Eleven starter scenes, one per beat: the sample's own scenes, each with its real captures in `img/`. They time their moves with `cue("phrase")` and carry a sample `cues.js` so they draw on their own. |
+| `files/scenes/json-install`, `files/kit/theme.json` | A starter JSON scene (`scene.json`, a sample `cues.json`) and the theme that draws it in this look; see [A JSON scene](#the-scene-config). |
 | `files/scenes/overlay` | The caption overlay scene (`index.html`, its `beats.js`, a sample `cues.js`). |
 | `files/film.json`, `files/film-overlay.json` | The sample's films: 1080x1920, the eleven scenes and their seconds (32.63 s), and the overlay as long as the cut. Both are review drafts (15 fps, 540). |
 | `files/tools/` | Tools that run on your machine (Node 22+, Python 3, ffmpeg, Chrome); see [The tools](#the-tools). |
@@ -535,6 +536,17 @@ first meets and then stretches the bitmap, so a scaling element came out
 sharper or softer depending on the frame before it. If you add your own
 elements, follow the same rules and the ones in the vidjutsu-motion-graphics
 skill, and run `check_graphics`.
+
+**A JSON scene.** A beat can also be a `scene.json` instead of a page:
+`files/scenes/json-install` is one (an install beat: header, a terminal that
+types on `cue("one line")`, a pill, an arrow drawn on `cue("any agent")`),
+drawn in this look by `kit/theme.json` (the palette, the kit's fonts, the
+54 px grid). Its film entry is `{"dir": "json-install", "entry":
+"scene.json", "seconds": 5.5}`, its folder holds the theme and the font files
+under `kit/` like any scene, and its sample `cues.json` lets it draw on its
+own (don't send it for a render; `make_graphics` writes it). Every object has
+an `id`, so a review comment names the element it is pinned on and a fix is
+`patch_scene` on that id; see the vidjutsu-motion-graphics skill.
 
 ## The tools
 

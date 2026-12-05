@@ -3,7 +3,7 @@ name: vidjutsu-motion-graphics
 description: Make title cards, lower thirds and animated segments with VidJutsu, written as HTML scenes and drawn in the cloud, then place them on a project's timeline. Use when the person asks for motion graphics, a title card, a lower third or an animated segment. Ships starter files (a title card and a lower third). Needs the VidJutsu MCP server or CLI.
 license: Apache-2.0
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   creator: VidJutsu
 ---
 
@@ -108,6 +108,25 @@ HyperFrames compositions), `vidjutsu.three({renderer, scene, camera, update})`
 (Three.js; set positions from `t`, never add to them each frame),
 `vidjutsu.lottie(animation)` (Lottie, loaded with autoplay off). Without a
 library, define `window.render = (t) => { ... }` as the starter files do.
+
+JSON scenes: a card made of the usual parts (windows, chips, terminals,
+phones, text, images, paths, boxes) can be a `scene.json` instead of a page,
+with the film entry `"entry": "scene.json"`; the engine draws it with its
+own renderer, so the rules above hold without you writing any script. Give
+every object an `id` (letters, digits, `-`, `_`), place it with `x`, `y`
+(a child's from its parent's top-left), bring it in with `enter`, take it out
+with `exit` and move it with `keys`, each timed in seconds or
+`cue("phrase") + 0.2`; a `theme` file (`kit/theme.json`) sets the colours,
+fonts and motion. `graphics_write` checks a `scene.json` when it is written
+and answers each mistake with its place (`s3/scene.json:
+objects[4].enter.at: unknown cue "drone"`), before any box time;
+`graphics_frame` on it adds `hits`, the box of every element in each still,
+and a review comment pinned on the picture names the element under it. Fix
+a comment with `patch_scene` on that element's id (`{"op": "replace", "id":
+"title", "path": "/text", "value": "..."}`, with `expected_bundle`), then
+`make_graphics` with `frame_diff` draws only the frames that element shows
+in. The vidjutsu-blueprint-yapper skill ships a starter
+(`files/scenes/json-install`).
 
 Fonts: Inter, Inter Display, JetBrains Mono, Satoshi, DejaVu, Liberation and
 Noto Color Emoji are installed. Any other font goes in the folder with

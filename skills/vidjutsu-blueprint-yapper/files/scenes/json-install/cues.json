@@ -1,0 +1,97 @@
+{
+ "project": null,
+ "revision": null,
+ "at": 0,
+ "scene": {
+  "index": 0,
+  "dir": "json-install",
+  "film_start": 0,
+  "page_start": 0
+ },
+ "words": [
+  {
+   "text": "Install",
+   "t": 0.25,
+   "end": 0.49,
+   "timeline": 20.25
+  },
+  {
+   "text": "it",
+   "t": 0.55,
+   "end": 0.79,
+   "timeline": 20.55
+  },
+  {
+   "text": "with",
+   "t": 0.85,
+   "end": 1.09,
+   "timeline": 20.85
+  },
+  {
+   "text": "one",
+   "t": 1.15,
+   "end": 1.39,
+   "timeline": 21.15
+  },
+  {
+   "text": "line,",
+   "t": 1.45,
+   "end": 1.69,
+   "timeline": 21.45
+  },
+  {
+   "text": "then",
+   "t": 1.75,
+   "end": 1.99,
+   "timeline": 21.75
+  },
+  {
+   "text": "run",
+   "t": 2.05,
+   "end": 2.29,
+   "timeline": 22.05
+  },
+  {
+   "text": "init",
+   "t": 2.35,
+   "end": 2.59,
+   "timeline": 22.35
+  },
+  {
+   "text": "and",
+   "t": 2.65,
+   "end": 2.89,
+   "timeline": 22.65
+  },
+  {
+   "text": "it",
+   "t": 2.95,
+   "end": 3.19,
+   "timeline": 22.95
+  },
+  {
+   "text": "works",
+   "t": 3.25,
+   "end": 3.49,
+   "timeline": 23.25
+  },
+  {
+   "text": "with",
+   "t": 3.55,
+   "end": 3.79,
+   "timeline": 23.55
+  },
+  {
+   "text": "any",
+   "t": 3.85,
+   "end": 4.09,
+   "timeline": 23.85
+  },
+  {
+   "text": "agent.",
+   "t": 4.15,
+   "end": 4.39,
+   "timeline": 24.15
+  }
+ ]
+}
