@@ -401,7 +401,7 @@ the face beat. Its config, in `overlay/index.html`:
 
 | Key | Meaning |
 | --- | --- |
-| `emphasis` | Words drawn in the flair italic and the accent (`["free", "Claude"]`): the one word per caption that matters. |
+| `emphasis` | Words drawn in the flair italic and the accent (`["Claude", "free"]`): the one word per caption that matters. |
 | `fix` | Respell a word the transcript got wrong: `{"clawed": "Claude"}`. Fix it here, not in the transcript: a transcript edit changes `cues.js` and redraws every scene, a `fix` redraws only the overlay. |
 | `off` | `[[from, to]]` seconds with no caption (`cue()` works here). |
 | `look`, `accent` | `"ink"` for white captions with a dark edge; a hex accent. |

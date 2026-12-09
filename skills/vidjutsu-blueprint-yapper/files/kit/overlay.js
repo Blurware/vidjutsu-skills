@@ -25,7 +25,7 @@
 
   // cfg: {accent, look, fix, emphasis, off, y, rail, beats}
   //   fix       {"clawed": "Claude"}   respell a transcript word (lower case key)
-  //   emphasis  ["free", "Claude"]     words drawn in the flair italic and accent
+  //   emphasis  ["Claude", "free"]     words drawn in the flair italic and accent
   //   off       [[from, to]]           seconds with no caption (cue() works here)
   //   rail      {steps: [{label, at}], x, y, width}  a numbered step rail
   //   beats     [{start, end, layout}] default window.BEATS (tools/beats.py)
