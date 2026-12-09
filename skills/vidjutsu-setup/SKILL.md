@@ -215,6 +215,9 @@ Make these calls and report what they answered:
 1. `account`: signed in, and its status isn't `no_plan`.
 2. `entitlements`: the plan's limits (render minutes, downloads).
 3. `list_projects`: the tools work end to end. An empty list is fine.
+   Projects can carry tags (`init {tags}`, `set_project_tags`, `list_tags`), and
+   `list_projects {tags, search}` finds earlier work. Mention this to the
+   person: agents tag what they make (client, series, format).
 
    Without MCP tools, the same checks are `GET /account`, `/entitlements` and
    `/projects` at `https://api.vidjutsu.ai` with the Bearer key. Then say the

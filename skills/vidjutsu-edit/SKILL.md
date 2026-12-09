@@ -95,6 +95,13 @@ recipe's cuts (pauses, false starts) with `timeline_words` and `cut_pauses`.
 Name projects so the person can find them: `<source>-cut`, `<source>-clip-1`.
 Give each edit a one-line `summary`; it is what history shows.
 
+Tag every project you make, so it can be found later: `init {project, tags:
+{client: "...", series: "...", format: "short"}}`, or `set_project_tags` on one
+that exists. Run `list_tags` first and reuse the keys already in use. Before
+starting, look for earlier work with `list_projects {tags: {client: "..."},
+search: "..."}`; a match may already hold the takes, the style or the cuts you
+need. See https://docs.vidjutsu.ai/guides/tags.
+
 ## 4. Look
 
 A style is a named look with its method, kept in the person's VidJutsu
