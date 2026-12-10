@@ -3,7 +3,7 @@ name: vidjutsu-schedule
 description: Schedule finished VidJutsu videos to TikTok, Instagram and YouTube, spread over days at good times, with captions written for each platform, then report how they did. Use when the person asks to post, schedule, publish or auto-post videos, plan a posting calendar, or check a post's views. Needs the VidJutsu MCP server or CLI and a paid plan.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   creator: VidJutsu
 ---
 
@@ -124,8 +124,95 @@ time). Report the numbers you read, never a score.
   `send_message {conversation_id, text}` work on an existing conversation
   (Instagram professional or eligible TikTok Business accounts; YouTube has no
   direct messages). They can't start one.
-- `create_comment_automation` answers comments on an account by itself, with
-  `activate_comment_automation`, `pause_comment_automation`,
-  `list_comment_automations`, `get_comment_automation`,
-  `update_comment_automation` and `delete_comment_automation`. Show the person
-  the keywords and replies before creating one.
+- Automatic answers to comments (a DM with a link, or a public reply) are
+  comment automations, below.
+
+## Comment automations
+
+`create_comment_automation` answers comments on an account by itself. It takes
+one whole definition, with these top-level fields (the objects inside them keep
+camelCase names):
+
+- `name`, and `status`: `active` or `paused`.
+- `trigger`: `{type, filter, entry, postId?}`. `type` is `comment.keyword` (a
+  comment on a post or reel), or on Instagram `comment.live`, `story.reply` or
+  `story.mention`. `filter` is `{left: {}, op: "matches_text", right:
+  {keywords, mode: contains | word | exact, exclude?, typoTolerance?}}`; no
+  keywords matches every comment. `entry` lists the graph node ids a run starts
+  at. `postId` is one of your published posts (`get_post` says published): the
+  automation then answers that post only; leave it out for every post.
+- `graph`: `{nodes: [{id, type, config}], edges: [{source, target,
+  sourceHandle?}]}`. Node ids are fixed: `like`, `hide`, `reply` (the public
+  reply), `delay`, `dm`, `audience`, `gate`, `decline`, `gate_wait`,
+  `gate_check`, `nudge`, `nudge_end`. TikTok, Threads, LinkedIn and YouTube have
+  only `delay` and `reply`. A graph the account cannot hold is refused, naming
+  the nodes and edges.
+- `limits`: `{repeat: {mode: once | every_comment, cooldownHours?},
+  sameTextDedupeHours?}`.
+- Optional: `or_triggers` (`[{type: "dm.keyword", filter, entry}]` also starts
+  it from a DM with the same keywords) and `contact_gate` (Instagram and
+  Facebook: `{field: email | phone | either, message}` asks for an email or
+  phone number before the DM; `null` turns it off).
+
+The profile and account are the connected account in the URL: never send
+`profileId` or `accountId`. Do not send the old flat fields (`dm_message`,
+`keywords`, `comment_reply`, `match_mode`, `is_active`, `post_id`, ...); they are
+refused.
+
+Worked example, an Instagram comment with the word "link" sends the link by DM:
+
+```json
+{
+  "name": "Send the link",
+  "status": "active",
+  "trigger": {
+    "type": "comment.keyword",
+    "filter": { "left": {}, "op": "matches_text", "right": { "keywords": ["link"], "mode": "word", "typoTolerance": true } },
+    "entry": ["dm"]
+  },
+  "graph": {
+    "nodes": [
+      { "id": "dm", "type": "dm", "config": { "text": "Here it is: https://example.com/guide" } },
+      { "id": "reply", "type": "reply", "config": { "text": "Sent, check your DMs!" } }
+    ],
+    "edges": [{ "source": "dm", "target": "reply", "sourceHandle": "sent" }]
+  },
+  "limits": { "repeat": { "mode": "once" } }
+}
+```
+
+TikTok and YouTube have no DMs, so a public reply is all there is: the graph
+holds only a `reply` node (and optionally a `delay` before it).
+
+```json
+{
+  "name": "Reply to link questions",
+  "status": "active",
+  "trigger": {
+    "type": "comment.keyword",
+    "filter": { "left": {}, "op": "matches_text", "right": { "keywords": ["link"], "mode": "contains" } },
+    "entry": ["reply"]
+  },
+  "graph": { "nodes": [{ "id": "reply", "type": "reply", "config": { "text": "It is in my bio." } }], "edges": [] },
+  "limits": { "repeat": { "mode": "once" } }
+}
+```
+
+Managing one:
+
+- `list_comment_automations` shows every automation on the account, including
+  ones made outside VidJutsu, each with `id`, `name`, `status` (`active`,
+  `paused` or `draft`), `version`, `trigger` and `limits`, but not the graph.
+  `get_comment_automation` returns the whole definition. The easiest way to
+  write or change a graph is to read one and edit it.
+- `update_comment_automation` takes only the top-level fields to change, and
+  each one replaces that whole field: send the complete `trigger` or `graph`,
+  not a piece. Pass `if_match` (the `version` you read) so a newer save is not
+  overwritten; a stale one answers 409, so read again.
+- `activate_comment_automation` switches it on and answers comments from then
+  on. `rewind: {enabled: true, windowHours?: 1 to 168}` (24 hours by default)
+  also answers the comments left before, up to the last 7 days.
+  `pause_comment_automation` takes nothing and switches it off; comments made
+  while it is off are never answered later. `delete_comment_automation`
+  removes it.
+- Show the person the keywords, the DM and the reply before creating one.
