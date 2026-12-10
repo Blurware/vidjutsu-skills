@@ -26,6 +26,6 @@ Yes, when any of these is true and US viewers can see it:
 1. On screen in the first 3 seconds, and again next to the claim or link if the video is long: a lower third or a title card (make it with `make_graphics`, place it with `edit`).
 2. Read it aloud near the start if the video has speech.
 3. Keep it on screen long enough to read (at least 2 seconds), large and with contrast, away from the platform's buttons.
-4. Use the platform's own paid-partnership or AI label too when posting (`schedule_post`).
+4. Use the platform's own paid-partnership or AI label too when posting (`platform_options` on `create_post`).
 
 Then run the compliance check (compliance_skill) with `ftc` included.

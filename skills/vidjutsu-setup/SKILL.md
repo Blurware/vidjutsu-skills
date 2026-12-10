@@ -52,7 +52,7 @@ question picker if it has one. Defaults are in bold.
    for an agent that runs alone, scripts, CI and cloud sandboxes).
 3. **What they make**: talking-head clips for Shorts, Reels and TikTok; long
    videos or podcasts; screen-recorded tutorials; motion-graphics explainers;
-   posting to social accounts. This picks the first video and which skills
+   posting to TikTok, Instagram and YouTube. This picks the first video and which skills
    to point at. Default: **talking-head clips**.
 4. **Where the agent runs**, only if step 1 couldn't tell: **this computer**,
    or a cloud sandbox that starts fresh each time.
@@ -120,7 +120,7 @@ If `account` says `no_plan`: call `start_trial` (REST `POST /billing/trial`).
 `{eligible: true, url}`: give the person the url. They add a card on Stripe's
 page; a small hold checks it and is released, and the trial is never charged.
 The trial has a few render minutes of watermarked 480p previews; downloads,
-clean 1080p and 4K files and social accounts unlock when they upgrade.
+clean 1080p and 4K files and account connecting unlock when they upgrade.
 `{eligible: false, message}`: tell them the message and offer the plan with
 `billing_checkout`. Prices are at https://docs.vidjutsu.ai/pricing; quote that
 page, not memory. Any call can answer 402 `upgrade_required` with
@@ -244,7 +244,7 @@ what they make:
 - motion-graphics explainers: **vidjutsu-motion-graphics**, and
   **vidjutsu-style** to save their brand look first
 - posting: **vidjutsu-schedule** once they're on the plan (the trial can't
-  connect social accounts)
+  connect accounts)
 
 Ask for one raw take (a file or an https link) and run it.
 
