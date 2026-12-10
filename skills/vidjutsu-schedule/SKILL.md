@@ -1,9 +1,9 @@
 ---
 name: vidjutsu-schedule
-description: Schedule finished VidJutsu videos to TikTok, Instagram and YouTube, spread over days at good times, with captions written for each platform, then report how they did. Use when the person asks to post, schedule, publish or auto-post videos, plan a posting calendar, or check a post's views. Needs the VidJutsu MCP server or CLI and a paid plan.
+description: Schedule finished VidJutsu videos to TikTok, Instagram and YouTube, spread over days at good times, with captions written for each platform, then report how they did, and run their comment automations, contacts, Instagram DM sequences and broadcasts, workflows, event and scheduled automations. Use when the person asks to post, schedule, publish or auto-post videos, plan a posting calendar, check a post's views, or automate replies, DMs and alerts. Needs the VidJutsu MCP server or CLI and a paid plan.
 license: Apache-2.0
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   creator: VidJutsu
 ---
 
@@ -216,3 +216,119 @@ Managing one:
   while it is off are never answered later. `delete_comment_automation`
   removes it.
 - Show the person the keywords, the DM and the reply before creating one.
+
+### What it did
+
+- `list_automation_runs {connected_account_id, automation_id, status?, limit?,
+  cursor?}` lists its runs, newest first, one per comment it handled. `status` is
+  `live`, `paused`, `completed` (the DM went out), `exited` (stopped early, see
+  `exit_reason`) or `failed` (see `error`). Each run's `comment` says whether the
+  DM was `sent`, `failed`, `skipped` or `gated`, and why. `next_cursor` goes back
+  as `cursor`.
+- `get_automation_run {..., run_id}` adds the trace of steps, and
+  `list_automation_run_events` the events of that run, oldest first, kept 90 days.
+
+## Contacts
+
+Contacts are the people who commented or wrote to the person's accounts. Every
+call sees only their own.
+
+- `list_contacts {search?, tags?, is_subscribed?, platform?,
+  connected_account_id?, limit?, cursor?}`, `get_contact`, `list_contact_channels`
+  and `list_contact_tags` read them. `create_contact {name, email?, tags?,
+  custom_fields?, channel?}`, `update_contact` (send only what changes; `tags`
+  replaces the list; `null` clears `email`, `company`, `avatar_url` and `notes`)
+  and `delete_contact` change them.
+- Custom fields: `list_contact_fields`, `create_contact_field {name, type: text |
+  number | date | boolean | select, slug?, options?}`, `update_contact_field`,
+  `delete_contact_field`. A contact's `custom_fields` are keyed by slug.
+- `create_contact_import {contacts, connected_account_id?}` takes 1 to 1000 at a
+  time and answers a job: read it with `get_job {job_id}` (or `get_contact_job`)
+  until `status` is `succeeded` or `failed`.
+- Opt-outs for SMS and iMessage numbers: `list_contact_opt_outs`,
+  `create_contact_opt_out {connected_account_id, contact}`,
+  `delete_contact_opt_out`. Never message a contact who has opted out or is not
+  `is_subscribed`.
+
+## Instagram DM sequences
+
+A sequence messages an enrolled contact over time from one Instagram account.
+
+- `create_sequence {connected_account_id, name, status?, steps, limits?}`:
+  `steps` is a list of `{type: "messages.send", after, message: {text?,
+  attachments?}}`, where `after` is the wait after the previous step (the first,
+  after enrollment) as `"0m"`, `"90m"` or `"1d"`. `limits: {stopOn: ["reply",
+  "unsubscribe"]}` ends an enrollment early (both when left out). The account
+  cannot change once saved. Start as `draft`; steps change only while it is a
+  draft or paused.
+- `list_sequences`, `get_sequence`, `update_sequence` (pass `if_match`),
+  `delete_sequence`, `activate_sequence` (needs a step), `pause_sequence`.
+- `create_sequence_enrollment {sequence_id, contact_ids}` enrolls the person's
+  contacts and answers a job (`get_job`); the result lists any that failed
+  (`no_subscribed_channel`, `already_enrolled`, `unsubscribed`).
+  `delete_sequence_enrollment {sequence_id, contact_id}` takes one out.
+- `list_sequence_runs` (one run per enrolled contact, same `status` values as
+  above), `get_sequence_run`, `list_sequence_run_events`.
+
+## Instagram broadcasts
+
+A broadcast is one DM to many contacts. It really messages people, so show the
+person the account, the message and how many recipients, and **confirm with them
+before `send_broadcast`, `create_broadcast` with `send: true`, or
+`schedule_broadcast`**. It cannot be taken back once sending.
+
+- `create_broadcast {connected_account_id, name, message: {text?, attachments?,
+  messageTag?}, recipients?: {contact_ids}}` makes a draft. Only `send: true`
+  (now) or `scheduled_at` (ISO 8601) sends it; leave both out and stay a draft.
+- `add_broadcast_recipients {broadcast_id, contact_ids}` (up to 1000) or
+  `create_broadcast_recipient_import` (up to 5000, a job) add recipients.
+  `update_broadcast` changes an unsent one; `delete_broadcast` removes it.
+- `schedule_broadcast {broadcast_id, scheduled_at}` sets a time; `cancel_broadcast`
+  stops a scheduled or sending one before the rest goes out. `send_broadcast`
+  sends now and answers a job: read it with `get_job`.
+- `list_broadcasts {status?}`, `get_broadcast` and `list_broadcast_recipients
+  {status?}` show the outcome per person (`sent`, `delivered`, `read`, `failed`,
+  `skipped`, with the reason).
+
+## Workflows, event automations and scheduled automations
+
+Agents create and edit these through the API or MCP; the web app only shows them
+(the list, a read-only view and the runs) with activate, pause and delete. So
+write them here, and tell the person to look in the app to see what was made.
+
+- A **workflow** (`create_workflow`) is a graph of steps `{nodes, edges}` on one
+  connected account, started by a trigger (an inbound message, an API call, a
+  comment, a story mention, a lead). `{connected_account_id, name, description?,
+  status?, trigger?, graph}`; `draft` (the default) can be activated once the
+  graph is complete. `list_workflow_versions`, `get_workflow_version` and
+  `restore_workflow_version {workflow_id, version}` go back to an earlier save.
+- An **event automation** (`create_event_automation`) runs when something happens
+  on the person's accounts (a post fails, an account disconnects, a message
+  arrives): `{name, trigger: {type, filter?}, steps, connected_account_ids?,
+  limits?}`. Steps are `notify.send`, `messages.send`, `workflows.start`,
+  `sequences.enroll` or `webhook.call`; they may be empty, to only record events.
+- A **scheduled automation** (`create_scheduled_automation`) checks recent posts on
+  a schedule and notifies about matches: `{name, trigger: {type: "schedule",
+  every: 15m | 30m | 1h | 3h | 6h | 12h | 1d}, subjects?: {publishedWithin: 1d to
+  30d}, filter?, steps: [{type: "notify.send"}]}`. Boosting with ads is not
+  available.
+- Each kind has `list_`, `get_`, `update_` (top-level fields, each replaces that
+  field whole; pass `if_match`), `delete_`, `activate_` and `pause_`, plus
+  `list_<kind>_runs`, `get_<kind>_run`, `list_<kind>_run_events`. Read one with
+  `get_` and edit it rather than writing from nothing. Kinds are `workflow`,
+  `event_automation` and `scheduled_automation`.
+- Try before switching on: `get_<kind>_dry_run_sample` gives an example, and
+  `create_<kind>_dry_run {event?, subject_id?}` answers what it would do
+  (`wouldRun`, `matched`, `plannedSteps`). Nothing is sent or changed.
+  `preview_event_automation` and `preview_scheduled_automation` show what would
+  match right now.
+- Show the person the trigger and what it will do before activating one that
+  messages people.
+
+## Templates
+
+`list_automation_templates` and `get_automation_template` (its `inputs` and what
+it makes) show the ready-made ones. `install_automation_template {template_id,
+inputs?, targets?, status?}` makes them, paused unless `status: "active"`; an input
+that names an account takes the person's `connected_account_id`. Templates that
+need ad accounts, lead forms or CRM connections are refused.
