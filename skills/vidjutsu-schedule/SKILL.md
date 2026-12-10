@@ -172,8 +172,8 @@ Worked example, an Instagram comment with the word "link" sends the link by DM:
   },
   "graph": {
     "nodes": [
-      { "id": "dm", "type": "dm", "config": { "text": "Here it is: https://example.com/guide" } },
-      { "id": "reply", "type": "reply", "config": { "text": "Sent, check your DMs!" } }
+      { "id": "dm", "type": "messages.send", "config": { "via": "trigger", "text": "Here it is: https://example.com/guide" } },
+      { "id": "reply", "type": "comments.reply", "config": { "text": "Sent, check your DMs!" } }
     ],
     "edges": [{ "source": "dm", "target": "reply", "sourceHandle": "sent" }]
   },
@@ -193,7 +193,7 @@ holds only a `reply` node (and optionally a `delay` before it).
     "filter": { "left": {}, "op": "matches_text", "right": { "keywords": ["link"], "mode": "contains" } },
     "entry": ["reply"]
   },
-  "graph": { "nodes": [{ "id": "reply", "type": "reply", "config": { "text": "It is in my bio." } }], "edges": [] },
+  "graph": { "nodes": [{ "id": "reply", "type": "comments.reply", "config": { "text": "It is in my bio." } }], "edges": [] },
   "limits": { "repeat": { "mode": "once" } }
 }
 ```
