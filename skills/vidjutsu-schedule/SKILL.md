@@ -3,7 +3,7 @@ name: vidjutsu-schedule
 description: Schedule finished VidJutsu videos to TikTok, Instagram and YouTube, spread over days at good times, with captions written for each platform, then report how they did, and run their comment automations, contacts, Instagram DM sequences and broadcasts, workflows, event and scheduled automations. Use when the person asks to post, schedule, publish or auto-post videos, plan a posting calendar, check a post's views, or automate replies, DMs and alerts. Needs the VidJutsu MCP server or CLI and a paid plan.
 license: Apache-2.0
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   creator: VidJutsu
 ---
 
@@ -15,6 +15,15 @@ keeps the clock: VidJutsu has no scheduler of its own, so spreading videos
 over days means a `scheduled_for` time on each post, or a queue. A post that
 has gone out can't be pulled back from here, so this skill always shows the
 plan and waits for the person's yes before it creates anything.
+
+## Permissions
+
+Over the MCP connector, posting needs the person to have allowed it on the
+sign-in screen (connect accounts, publish, read comments and DMs, reply). A
+call refused with 403 `missing_scope` means that permission wasn't given: tell
+the person to remove the VidJutsu connector, add it again and allow it. With
+an API key, the key needs the same scopes (`social_read` and `social_reply`
+are opt-in).
 
 ## Defaults
 

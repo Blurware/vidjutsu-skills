@@ -79,6 +79,13 @@ https://api.vidjutsu.ai/mcp      (streamable HTTP)
 - **Grok Bot**: Connect apps > Add a custom connector > Remote HTTPS, the URL, Add plugin, Authenticate. **Grok Build**: `grok mcp add --transport http vidjutsu https://api.vidjutsu.ai/mcp`.
 - **Anything else** (Cursor and other JSON-config clients): https://docs.vidjutsu.ai/mcp
 
+The sign-in screen lists what the agent may do. Editing, rendering, reviews
+and styles always come with it. It also asks for connecting social accounts,
+posting and automations, reading comments and DMs, replying to them, billing
+and API keys: tell the person to allow the ones they want this agent to use
+(posting and comments need all four social ones). A connector added before
+VidJutsu asked for these only has editing: remove it and add it again.
+
 Then call `create_account` (safe to repeat). A new account answers `trial_url`
 (the free trial) and `checkout_url` (the monthly plan). The sign-up page asks
 new people to prove they're human, which is why an agent alone uses Path B.
